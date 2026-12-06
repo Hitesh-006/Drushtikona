@@ -87,17 +87,17 @@ No issues exist until Phase 5. To see markers, add approved test issues in the S
 Admins do this in the app: **Team and roles** in the sidebar. Enter the person's account email and pick
 Moderator or Admin; remove a role with **Remove**. You cannot remove your own admin role.
 
-The very first admin has to be created once in the SQL Editor (never from the app). Every change is written to `audit_logs`.
+The very first admin is made once with the server key (the app cannot do it, on purpose). Register and confirm
+the account first, then in cmd (Supabase dashboard > Project Settings > API Keys for the secret key):
 
-    insert into public.user_roles (user_id, role)
-    select id, 'admin' from auth.users where email = 'you@example.com';
+    set SUPABASE_URL=https://your-project.supabase.co
+    set SUPABASE_SERVICE_ROLE_KEY=your-secret-key
+    node scripts/make-admin.mjs you@example.com
 
-Use `'moderator'` instead of `'admin'` for someone who should only review reports. After signing in
-again (or reloading), a **Moderation** link appears in the sidebar. Moderators cannot review their
-own reports, so test with a second account. To remove a role:
-
-    delete from public.user_roles
-    where role = 'moderator' and user_id = (select id from auth.users where email = 'them@example.com');
+Type the secret key only in your own terminal; never put it in a file in the repository. Running it twice is
+harmless, and it is logged in `audit_logs` like every role change. After that, give everyone else their role in
+the app. Sign out and in again to see **Moderation** and **Team and roles**. Moderators cannot review their own
+reports, so test with a second account.
 
 ## Ward boundaries
 
@@ -173,6 +173,17 @@ Without the secrets the job does nothing and still succeeds. Run it by hand from
 
 Check by hand after setup: register, confirm by email, log in, reload, edit profile,
 log out, resend confirmation, reset password. Open email links in the same browser.
+
+### Checking the real project
+
+The browser tests use a fake back end. To check the real hosted project the way a stranger would see it
+(read-only, with the public key from `.env.local`):
+
+    npm run smoke
+
+It checks that the website key is the publishable one, sign-in and the database answer, private tables cannot be read,
+visitors see only photos of public reports, actions that need an account, a moderator or the server key are refused, and wards,
+districts and complaint channels are loaded. Run it after every `db push` and before sharing the site.
 
 ## Deployment
 

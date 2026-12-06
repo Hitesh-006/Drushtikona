@@ -50,6 +50,11 @@
 - Road names: a reporter can set the road only on their own report while it waits for review; moderators can change
   any (logged in the audit log). Road analysis reads public reports only, so pending and rejected reports never
   appear in a stretch.
+- The first admin is made with `scripts/make-admin.mjs` and the server key, typed in the owner's terminal; the
+  function behind it cannot be called with the public or signed-in keys. `npm run smoke` checks from outside, with
+  the public key, that private tables and protected actions stay closed and that every photo a visitor can see belongs to
+  a public report (Supabase lets anyone who may view a photo also list it, so public photos are listable; their
+  folder names are random, not user ids).
 - Feedback is private to the sender and moderators; it goes through `submit_feedback` (sign-in, format, 5 a day) and
   is read only through `my_feedback` / `feedback_queue`. Page links in feedback are limited to paths on this site,
   so a moderator never gets a link to another website. Job runs are recorded only with the server key; the status

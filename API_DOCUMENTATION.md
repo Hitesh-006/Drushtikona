@@ -67,6 +67,8 @@ No custom APIs. The app uses Supabase's client library:
 - RPC `set_my_report_road(p_issue, p_road)`: the reporter, while the report waits for review. `set_issue_road(p_issue,
   p_road)`: moderators, any report, logged. Road: 2–120 characters with a letter or digit, or null to clear.
   Errors: `forbidden`, `invalid_input`, `not_found`.
+- RPC `bootstrap_admin(p_email)`: server key only (used by `scripts/make-admin.mjs`); makes an existing account an
+  admin, logged. Error: `not_found`, `invalid_input`.
 - RPC `staff_list()`, `grant_role(p_email, p_role)`, `revoke_role(p_user, p_role)`: admins. Errors: `forbidden`,
   `not_found`, `already_has_role`, `own_admin`, `invalid_input`.
 - RPC `edit_my_report(p_issue, p_category, p_title, p_description, p_severity)`, `withdraw_my_report(p_issue)`: the

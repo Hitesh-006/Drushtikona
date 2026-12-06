@@ -174,7 +174,7 @@
 - [x] 3 database tests, 9 deliberate-break checks caught; 6 unit tests; 7 browser tests with accessibility scans; all 8 languages
 - [x] Migration applied to the hosted project; checked by you
 
-## Phase 10 — Road-stretch analysis (awaiting live verification)
+## Phase 10 — Road-stretch analysis (complete)
 
 - [x] Each report can carry the road it is on: the report form fills it in from the same address lookup it already makes for the landmark (no extra map requests), never overwriting what the resident typed; residents can correct it before sending
 - [x] Moderators add or correct the road of any report from the issue page (logged); older reports without a road can be filled in this way
@@ -183,7 +183,14 @@
 - [x] Issue pages show the road and its stretch; ward and district report cards list stretches with two or more reports, failed repairs first, with each report linked; the report card's WhatsApp text names the road whose repairs failed most
 - [x] Nothing in reporting, review or recurrence linking changed; road analysis only reads public reports
 - [x] 4 database tests, 10 deliberate-break checks caught; 2 unit tests; 6 browser tests with an accessibility scan; all 8 languages
-- [ ] Migration applied to the hosted project; checked by you
+- [x] Migration applied to the hosted project; checked by you
+
+## Maintenance tools (awaiting live verification)
+
+- [x] `node scripts/make-admin.mjs you@example.com` makes the first admin with the server key (no SQL); service role only, logged, harmless to repeat
+- [x] `npm run smoke` checks the real hosted project read-only: publishable key in use, services answer, 22 private tables closed to visitors, and every photo a visitor can see belongs to a public report, 10 protected actions refused, boundaries and channels loaded
+- [x] 1 database test, 2 deliberate-break checks caught; 6 unit tests
+- [ ] Migration applied; both scripts run by you against the hosted project
 
 ## Phase 12
 
@@ -197,12 +204,10 @@ Not started.
 - Recurrence linking still uses distance and category (50 m, one year). Road stretches use road names from the map lookup, which can be missing or imprecise at junctions; reports without a road name are left out of road analysis, and moderators can add names.
 - Complaints are filed by residents through official channels and recorded here by hand; Drushtikona has no connection to Sahaaya, Janaspandana or other systems and cannot check complaint numbers or statuses. Official numbers change; they are checked by hand and dated.
 - Link previews on WhatsApp show the site's general title, not each issue, because the app is a single-page site without a server to build per-page previews; the share image carries the details instead.
-- Report limits are checked in the database; Turnstile is the only protection against automated sign-ups until Supabase Auth limits are tuned.
-- Road-segment analysis comes in a later phase.
+- Automated sign-ups are slowed by Turnstile and by Supabase Auth rate limits, which are dashboard settings (see README, "Authentication settings"); they are not in the repository.
 - Unattached photos still count toward the 30 uploads a day until the nightly cleanup removes them; there is no per-user byte quota yet.
 - The landmark note is not shown publicly; only the reporter and moderators see it.
-- Only the first admin must be created with SQL.
 - Locality is free text at registration; a verified place is chosen on the map page.
-- Browser tests mock Supabase and Geoapify; real-service behaviour is checked by hand.
+- Browser tests mock Supabase and Geoapify. `npm run smoke` checks the real hosted project (read-only, public key); sign-in, email and uploads are still checked by hand.
 - The status page shows checks from the visitor's browser at that moment; there is no uptime history or outside monitor yet.
 - Dark mode is not styled.

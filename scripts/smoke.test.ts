@@ -1,0 +1,82 @@
+import { describe, expect, it, vi } from 'vitest'
+import { makeAdmin } from './make-admin.mjs'
+import { CLOSED_TABLES, keyKind, REFUSED_CALLS, smoke } from './smoke.mjs'
+
+const jwt = (role: string) => `x.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.y`
+
+/** A fake project: everything is locked down unless a test opens a hole. */
+function project(holes: { table?: string; rpc?: string; leak?: boolean; noData?: boolean } = {}) {
+  return {
+    from: (table: string) => ({
+      select: () => ({ limit: async () => (table === holes.table ? { data: [{ id: 1 }], error: null } : { data: null, error: { message: 'permission denied' } }) }),
+    }),
+    rpc: async (fn: string, args: unknown = {}) => {
+      if (fn === 'system_status') return { data: [{ published_total: 12, pending_now: 2 }], error: null }
+      if (fn === 'ward_outlines') return { data: holes.noData ? [] : new Array(369).fill({}), error: null }
+      if (fn === 'district_outlines') return { data: holes.noData ? [] : new Array(31).fill({}), error: null }
+      if (fn === 'coverage') return { data: holes.noData ? [] : [{ channels: 4 }, { channels: 2 }], error: null }
+      if (fn === 'issues_in_bounds') {
+        // Like the real function: refuses windows over 15° a side.
+        const b = args as { min_lng: number; max_lng: number; min_lat: number; max_lat: number }
+        if (b.max_lng - b.min_lng > 15 || b.max_lat - b.min_lat > 15) return { data: null, error: { message: 'bounds too large' } }
+        return { data: b.min_lng === 74 && b.min_lat === 0 ? [{ id: 'i1' }] : [], error: null }
+      }
+      if (fn === 'issue_detail') return { data: [{ image_paths: ['f1/a.jpg'] }], error: null }
+      if (fn === 'issue_timeline') return { data: [{ image_paths: ['f2/after.jpg'] }], error: null }
+      return fn === holes.rpc ? { data: null, error: null } : { data: null, error: { message: 'forbidden' } }
+    },
+    // Two public photos (a report photo and an "after" photo); a leak adds a photo of no public report.
+    storage: {
+      from: () => ({
+        list: async (prefix: string) => {
+          if (prefix === '') return { data: [{ name: 'f1' }, { name: 'f2' }, ...(holes.leak ? [{ name: 'f3' }] : [])], error: null }
+          return { data: [{ name: prefix === 'f2' ? 'after.jpg' : 'a.jpg' }], error: null }
+        },
+      }),
+    },
+  }
+}
+const ok = vi.fn(async () => new Response('{}', { status: 200 }))
+const run = (p: ReturnType<typeof project>, key = 'sb_publishable_abc') => smoke(p, { url: 'https://x.supabase.co', key, fetcher: ok })
+
+describe('smoke test of the hosted project', () => {
+  it('passes a locked-down project with its data', async () => {
+    const results = await run(project())
+    expect(results.filter((r) => !r.ok)).toEqual([])
+    expect(results.find((r) => r.name.startsWith('Ward'))?.detail).toBe('369 wards, 31 districts')
+    expect(results.find((r) => r.name.startsWith('A visitor sees'))?.detail).toBe('2 public photo(s) visible, as intended')
+  })
+  it('names every hole it finds', async () => {
+    expect((await run(project({ table: 'profiles' }))).find((r) => !r.ok)?.detail).toBe('a visitor can read: profiles')
+    expect((await run(project({ rpc: 'bootstrap_admin' }))).find((r) => !r.ok)?.detail).toBe('a visitor could call: bootstrap_admin')
+    expect((await run(project({ leak: true }))).find((r) => !r.ok)?.detail).toBe('1 photo(s) visible that belong to no public report, e.g. f3/a.jpg')
+    const stale = project()
+    stale.rpc = async (fn: string, args: unknown = {}) =>
+      fn === 'bootstrap_admin' ? { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } } : project().rpc(fn, args)
+    expect((await run(stale)).find((r) => !r.ok)?.detail).toBe('not found in the database (run db push?): bootstrap_admin')
+    expect((await run(project({ noData: true }))).filter((r) => !r.ok).map((r) => r.name)).toEqual([
+      'Ward and district boundaries are loaded', 'Official complaint channels are loaded',
+    ])
+  })
+  it('refuses a secret key in the website settings', async () => {
+    expect(keyKind('sb_secret_123')).toBe('secret')
+    expect(keyKind(jwt('service_role'))).toBe('secret')
+    expect(keyKind(jwt('anon'))).toBe('publishable')
+    expect(keyKind('')).toBe('missing')
+    expect((await run(project(), 'sb_secret_123'))[0]).toMatchObject({ ok: false })
+  })
+  it('checks every private table and every protected function', () => {
+    expect(CLOSED_TABLES).toContain('profiles')
+    expect(REFUSED_CALLS.map(([fn]) => fn)).toEqual(expect.arrayContaining(['submit_issue', 'orphan_photos', 'bootstrap_admin']))
+  })
+})
+
+describe('make-admin script', () => {
+  it('explains an unknown email and confirms success', async () => {
+    const missing = { rpc: async () => ({ data: null, error: { message: 'not_found' } }) }
+    expect(await makeAdmin(missing, 'a@b.in')).toEqual({ ok: false, message: 'No account with the email a@b.in. Register first, then run this again.' })
+    const fine = { rpc: vi.fn(async () => ({ data: 'u1', error: null })) }
+    expect((await makeAdmin(fine, 'a@b.in')).ok).toBe(true)
+    expect(fine.rpc).toHaveBeenCalledWith('bootstrap_admin', { p_email: 'a@b.in' })
+  })
+})

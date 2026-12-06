@@ -1969,3 +1969,24 @@ describe('road stretches', () => {
     await expect(as(ASHA, `update issues set road_name = 'x' where id = '${published}'`)).rejects.toThrow(/permission denied/)
   })
 })
+
+describe('first admin', () => {
+  it('is made only with the server key, and only for an existing account', async () => {
+    const email = 'first-admin@example.com'
+    const id = '00000000-0000-0000-0000-0000000000e1'
+    await addUser(id, { display_name: 'First admin' })
+    await db.query('update auth.users set email = $1 where id = $2', [email, id])
+    await expect(as(null, `select bootstrap_admin('${email}')`)).rejects.toThrow(/permission denied/)
+    await expect(as(ASHA, `select bootstrap_admin('${email}')`)).rejects.toThrow(/permission denied/)
+    await db.exec('set role service_role')
+    try {
+      await expect(db.query(`select bootstrap_admin('nobody@example.com')`)).rejects.toThrow(/not_found/)
+      await db.query(`select bootstrap_admin(' First-Admin@Example.com ')`)
+      await db.query(`select bootstrap_admin('${email}')`) // running it twice is harmless
+    } finally {
+      await db.exec('reset role')
+    }
+    expect((await db.query(`select role from public.user_roles where user_id = $1`, [id])).rows).toEqual([{ role: 'admin' }])
+    expect((await db.query(`select count(*)::int as n from public.audit_logs where action = 'admin_bootstrapped' and target_user_id = $1`, [id])).rows).toEqual([{ n: 1 }])
+  })
+})
