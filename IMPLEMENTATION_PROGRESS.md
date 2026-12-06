@@ -174,7 +174,18 @@
 - [x] 3 database tests, 9 deliberate-break checks caught; 6 unit tests; 7 browser tests with accessibility scans; all 8 languages
 - [x] Migration applied to the hosted project; checked by you
 
-## Phases 10 and 12
+## Phase 10 — Road-stretch analysis (awaiting live verification)
+
+- [x] Each report can carry the road it is on: the report form fills it in from the same address lookup it already makes for the landmark (no extra map requests), never overwriting what the resident typed; residents can correct it before sending
+- [x] Moderators add or correct the road of any report from the issue page (logged); older reports without a road can be filled in this way
+- [x] Spellings of one road are matched ("5th Main Rd." = "5th main road")
+- [x] Road stretches: reports on the same-named road within 250 m of each other (DBSCAN in PostGIS), counted per stretch: reports, open, fixed, recurrences, length, and repairs that did not last (a fix followed by a new report on the stretch within a year)
+- [x] Issue pages show the road and its stretch; ward and district report cards list stretches with two or more reports, failed repairs first, with each report linked; the report card's WhatsApp text names the road whose repairs failed most
+- [x] Nothing in reporting, review or recurrence linking changed; road analysis only reads public reports
+- [x] 4 database tests, 10 deliberate-break checks caught; 2 unit tests; 6 browser tests with an accessibility scan; all 8 languages
+- [ ] Migration applied to the hosted project; checked by you
+
+## Phase 12
 
 Not started.
 
@@ -183,7 +194,7 @@ Not started.
 - Wards are loaded only for Greater Bengaluru and districts only for Karnataka; elsewhere the neighbourhood is a circle and the map uses squares. District shapes are simplified (about 20 m), so a pin right on a district border can be counted in the neighbouring district. Survey eligibility uses the home place people enter; it cannot be verified.
 - The Civic Health Index measures how reported problems get fixed, not how many problems exist; areas with few Drushtikona users show "not enough reports".
 - "After" photos are public as soon as a claim is made, before anyone checks them; moderators can remove a claim and its photos. Location of a claim photo is not verified (EXIF is stripped for privacy).
-- Recurrence uses distance and category only (50 m, one year); road-segment matching comes with the road-segment analysis phase.
+- Recurrence linking still uses distance and category (50 m, one year). Road stretches use road names from the map lookup, which can be missing or imprecise at junctions; reports without a road name are left out of road analysis, and moderators can add names.
 - Complaints are filed by residents through official channels and recorded here by hand; Drushtikona has no connection to Sahaaya, Janaspandana or other systems and cannot check complaint numbers or statuses. Official numbers change; they are checked by hand and dated.
 - Link previews on WhatsApp show the site's general title, not each issue, because the app is a single-page site without a server to build per-page previews; the share image carries the details instead.
 - Report limits are checked in the database; Turnstile is the only protection against automated sign-ups until Supabase Auth limits are tuned.

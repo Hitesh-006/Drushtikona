@@ -5,7 +5,8 @@ import { Link, useLocation } from 'react-router'
 import { Notice } from '@/components/Notice'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { reverseGeocode, type Place } from '@/features/geo/geoapify'
+import { reverseLookup, type Place } from '@/features/geo/geoapify'
+import { validRoad } from '@/features/roads/api'
 import { categories } from '@/features/issues/categories'
 import { submitReport, ReportError } from '@/features/reports/api'
 import { LocationPicker } from '@/features/reports/LocationPicker'
@@ -27,11 +28,13 @@ export function ReportPage() {
   const [lat, setLat] = useState(again ? String(again.lat) : '')
   const [lng, setLng] = useState(again ? String(again.lng) : '')
   const [placeLabel, setPlaceLabel] = useState('')
+  const [road, setRoad] = useState('')
+  const [roadFromMap, setRoadFromMap] = useState(false)
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({})
   const [sentTitle, setSentTitle] = useState<string | null>(null)
 
   const send = useMutation({
-    mutationFn: (values: ReturnType<typeof reportSchema.parse>) => submitReport(values, photos),
+    mutationFn: (values: ReturnType<typeof reportSchema.parse>) => submitReport(values, photos, road.trim() || null),
     onSuccess: (_id, values) => {
       void queryClient.invalidateQueries({ queryKey: ['my-issues'] })
       photos.forEach((p) => URL.revokeObjectURL(p.previewUrl))
@@ -39,6 +42,8 @@ export function ReportPage() {
       setLat('')
       setLng('')
       setPlaceLabel('')
+      setRoad('')
+      setRoadFromMap(false)
       setSentTitle(values.title)
       form.current?.reset()
     },
@@ -49,9 +54,10 @@ export function ReportPage() {
     const result = reportSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)))
     const found: Record<string, string> = {}
     for (const issue of result.error?.issues ?? []) found[String(issue.path[0])] ??= issue.message
+    if (road.trim() !== '' && !validRoad(road)) found.road = 'report.roadInvalid'
     setErrors(found)
     setSentTitle(null)
-    if (result.success) send.mutate(result.data)
+    if (result.success && !found.road) send.mutate(result.data)
   }
 
   function onPlace(place: Place) {
@@ -65,14 +71,27 @@ export function ReportPage() {
     labelNow.current = placeLabel
   }, [placeLabel])
   const [autoFilled, setAutoFilled] = useState(false)
+  // The road comes from the same lookup; a road the resident typed is never replaced.
+  const suggestedRoad = useRef<string | null>(null)
+  const roadNow = useRef(road)
+  useEffect(() => {
+    roadNow.current = road
+  }, [road])
   useEffect(() => {
     const a = Number(lat)
     const b = Number(lng)
     if (!geoKey || lat.trim() === '' || lng.trim() === '' || !Number.isFinite(a) || !Number.isFinite(b) || Math.abs(a) > 90 || Math.abs(b) > 180) return
     const controller = new AbortController()
     const timer = window.setTimeout(async () => {
-      const text = await reverseGeocode(a, b, { apiKey: geoKey, signal: controller.signal })
-      if (!text || controller.signal.aborted) return
+      const { label: text, street } = await reverseLookup(a, b, { apiKey: geoKey, signal: controller.signal })
+      if (controller.signal.aborted) return
+      const typedRoad = roadNow.current
+      if (typedRoad.trim() === '' || typedRoad === suggestedRoad.current) {
+        suggestedRoad.current = street ?? ''
+        setRoad(street ?? '')
+        setRoadFromMap(Boolean(street))
+      }
+      if (!text) return
       const current = labelNow.current
       if (current.trim() !== '' && current !== suggested.current) return
       suggested.current = text
@@ -224,6 +243,33 @@ export function ReportPage() {
           {errors.placeLabel && (
             <p id="placeLabel-error" className="mt-1 text-sm text-destructive">
               {t(errors.placeLabel)}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="road" className="block text-sm font-medium">
+            {t('report.roadLabel')}
+          </label>
+          <input
+            id="road"
+            value={road}
+            onChange={(event) => {
+              setRoad(event.target.value)
+              setRoadFromMap(false)
+            }}
+            maxLength={120}
+            autoComplete="off"
+            aria-invalid={errors.road ? true : undefined}
+            aria-describedby={errors.road ? 'road-error' : 'road-hint'}
+            className={fieldClass}
+          />
+          <p id="road-hint" className="mt-1 text-sm text-muted-foreground">
+            {roadFromMap ? t('report.roadSuggested') : t('report.roadHint')}
+          </p>
+          {errors.road && (
+            <p id="road-error" className="mt-1 text-sm text-destructive">
+              {t(errors.road)}
             </p>
           )}
         </div>

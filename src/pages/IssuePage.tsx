@@ -23,6 +23,7 @@ import { CategoryDisc, StatusChip } from '@/features/issues/IssueBadges'
 import { signedPhotoUrls } from '@/features/reports/api'
 import { daysBetween } from '@/features/resolution/api'
 import { ProgressSection } from '@/features/resolution/ProgressSection'
+import { IssueRoad } from '@/features/roads/IssueRoad'
 import type { CardTone } from '@/features/share/card'
 import { ShareBar } from '@/features/share/ShareBar'
 import { currentLanguage } from '@/i18n'
@@ -259,6 +260,7 @@ export function IssuePage() {
               <ExternalLink aria-hidden className="size-3.5" />
             </a>
           </p>
+          <IssueRoad issueId={data.id} signedIn={signedIn} />
           {reportCard && (
             <p className="text-sm">
               <Link className="inline-flex items-center gap-1 underline" to={reportCard.to}>

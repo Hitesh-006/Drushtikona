@@ -96,6 +96,10 @@ export type Options = {
   systemStatus?: Record<string, unknown>
   /** Status page checks: services that do not answer. */
   servicesDown?: ('auth' | 'storage' | 'database')[]
+  /** area_roads: road stretches of a ward or district. */
+  roads?: unknown[]
+  /** issue_road: the stretch of the issue page's issue (null: no road). */
+  issueRoad?: Record<string, unknown> | null
 }
 
 export async function mockSupabase(page: Page, options: Options = {}) {
@@ -299,6 +303,13 @@ export async function mockSupabase(page: Page, options: Options = {}) {
       case '/storage/v1/bucket':
         if (options.servicesDown?.includes('storage')) return json({ message: 'down' }, 503)
         return json({ statusCode: '403', error: 'Unauthorized', message: 'not allowed' }, 400)
+      case '/rest/v1/rpc/area_roads':
+        return json(options.roads ?? [])
+      case '/rest/v1/rpc/issue_road':
+        return json(options.issueRoad ? [options.issueRoad] : [])
+      case '/rest/v1/rpc/set_my_report_road':
+      case '/rest/v1/rpc/set_issue_road':
+        return json(null)
       case '/rest/v1/rpc/area_card':
         return json(options.areaCard ? [options.areaCard] : [])
       case '/rest/v1/rpc/area_index':

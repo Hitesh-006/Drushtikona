@@ -399,6 +399,45 @@ export type SystemStatus = {
   cleanup_last_success: string | null
 }
 
+export type StretchIssue = {
+  id: string
+  title: string
+  category: IssueCategory
+  status: IssueStatus
+  created_at: string
+  resolved_at: string | null
+}
+
+/** Reports on one named road within 250 m of each other. */
+export type RoadStretch = {
+  stretch: string
+  road_name: string
+  reports: number
+  open_now: number
+  fixed: number
+  recurrences: number
+  repairs_failed: number
+  span_m: number
+  first_report: string
+  last_report: string
+  lat: number
+  lng: number
+  issues: StretchIssue[]
+}
+
+export type IssueRoad = {
+  road_name: string
+  reports: number
+  open_now: number
+  fixed: number
+  recurrences: number
+  repairs_failed: number
+  span_m: number
+  first_report: string | null
+  ward_code: string | null
+  district_code: string | null
+}
+
 export type StaffMember = { user_id: string; display_name: string | null; email: string; roles: AppRole[]; since: string }
 
 export type TrendMonth = { month: string; reported: number; resolved: number }
@@ -568,6 +607,10 @@ export type Database = {
       feedback_queue: { Args: { p_status?: FeedbackStatus }; Returns: FeedbackQueueItem[] }
       answer_feedback: { Args: { p_feedback: string; p_status: Exclude<FeedbackStatus, 'new'>; p_reply?: string | null }; Returns: undefined }
       system_status: { Args: Record<never, never>; Returns: SystemStatus[] }
+      area_roads: { Args: { p_kind: AreaKind; p_code: string }; Returns: RoadStretch[] }
+      issue_road: { Args: { p_issue: string }; Returns: IssueRoad[] }
+      set_my_report_road: { Args: { p_issue: string; p_road: string | null }; Returns: undefined }
+      set_issue_road: { Args: { p_issue: string; p_road: string | null }; Returns: undefined }
       staff_list: { Args: Record<never, never>; Returns: StaffMember[] }
       grant_role: { Args: { p_email: string; p_role: AppRole }; Returns: string }
       revoke_role: { Args: { p_user: string; p_role: AppRole }; Returns: undefined }

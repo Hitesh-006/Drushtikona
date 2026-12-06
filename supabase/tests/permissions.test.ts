@@ -1890,3 +1890,82 @@ describe('system status', () => {
     expect(after.pending_now).toBe(pending)
   })
 })
+
+describe('road stretches', () => {
+  // Along a straight road in Mandya town (no wards there): 76.89 east, about 111 m per 0.001° of latitude.
+  const MOD = '00000000-0000-0000-0000-0000000000d2'
+  const put = async (lat: number, road: string | null, status = 'APPROVED', extra: { created?: string; resolved?: string } = {}) =>
+    (await db.query<{ id: string }>(
+      `insert into public.issues (category, title, location, status, reviewed_at, created_at, resolved_at, road_name, reporter_id)
+       values ('pothole', 'Road test issue', extensions.st_point(76.89, $1)::extensions.geography, $2::public.issue_status,
+               coalesce($3::timestamptz, now()), coalesce($3::timestamptz, now()), $4::timestamptz, $5, $6) returning id`,
+      [lat, status, extra.created ?? null, extra.resolved ?? null, road, ASHA],
+    )).rows[0]!.id
+  const roads = async () =>
+    (await as(null, `select road_name, reports, open_now, fixed, repairs_failed, span_m from area_roads('district', 'KA-544') where road_name ilike '%Bannur%' or road_name ilike '%Hospital%'`)).rows
+
+  beforeAll(async () => {
+    await addUser(MOD, { display_name: 'Road mod' })
+    await db.query(`insert into public.user_roles (user_id, role) values ($1, 'moderator')`, [MOD])
+  })
+
+  it('treats spellings of one road as the same road', async () => {
+    const keys = await db.query(`select private.road_key('5th Main Rd.') as a, private.road_key(' 5th  main   ROAD ') as b, private.road_key('---') as c`)
+    expect(keys.rows[0]).toEqual({ a: '5th main road', b: '5th main road', c: null })
+  })
+
+  it('groups reports on one road within 250 m into a stretch, and counts repairs that did not last', async () => {
+    // Stretch A on Bannur Road: three reports 110 m apart. One was fixed, then the road broke again 2 months later.
+    await put(12.5200, 'Bannur Road', 'RESOLVED', { created: '2026-01-10', resolved: '2026-02-01' })
+    await put(12.5210, 'Bannur Rd', 'APPROVED', { created: '2026-04-01' })
+    await put(12.5220, 'bannur road', 'APPROVED', { created: '2026-05-01' })
+    // 1.1 km further on the same road: a separate stretch of one report, not listed.
+    await put(12.5320, 'Bannur Road', 'APPROVED')
+    // A fix that held: Hospital Road, fixed, and the only later report came 14 months after the fix.
+    await put(12.5000, 'Hospital Road', 'RESOLVED', { created: '2025-01-01', resolved: '2025-01-20' })
+    await put(12.5005, 'Hospital Road', 'APPROVED', { created: '2026-03-25' })
+    // Another road crossing right there is its own road; a report from before the fix is not a failed repair.
+    await put(12.5212, 'Temple Street', 'APPROVED')
+    // 277 m past the stretch: not joined to it, even though a Temple Street report lies in between.
+    await put(12.5232, 'Temple Street', 'APPROVED')
+    await put(12.5245, 'Bannur Road', 'APPROVED')
+    await put(12.5003, 'Hospital Road', 'APPROVED', { created: '2025-01-05' })
+    // Same place, no road name: never part of a stretch. Pending reports are never counted.
+    await put(12.5201, null)
+    await put(12.5202, 'Bannur Road', 'PENDING_REVIEW')
+
+    const rows = await roads()
+    expect(rows).toEqual([
+      { road_name: 'Bannur Road', reports: 3, open_now: 2, fixed: 1, repairs_failed: 1, span_m: 221 },
+      { road_name: 'Hospital Road', reports: 3, open_now: 2, fixed: 1, repairs_failed: 0, span_m: 55 },
+    ])
+  })
+
+  it('shows the stretch on the issue page; a report alone on its road is a stretch of one', async () => {
+    const id = (await db.query<{ id: string }>(`select id from public.issues where road_name = 'bannur road'`)).rows[0]!.id
+    const road = (await as(null, `select road_name, reports, repairs_failed, district_code from issue_road('${id}')`)).rows
+    expect(road).toEqual([{ road_name: 'Bannur Road', reports: 3, repairs_failed: 1, district_code: 'KA-544' }])
+    const lone = (await db.query<{ id: string }>(`select id from public.issues where road_name = 'Bannur Road' and extensions.st_y(location::extensions.geometry) > 12.53`)).rows[0]!.id
+    expect((await as(null, `select reports from issue_road('${lone}')`)).rows).toEqual([{ reports: 1 }])
+    const noRoad = (await db.query<{ id: string }>(`select id from public.issues where road_name is null and title = 'Road test issue'`)).rows[0]!.id
+    expect((await as(null, `select * from issue_road('${noRoad}')`)).rows).toEqual([])
+    await expect(as(null, `select * from area_roads('city', 'x')`)).rejects.toThrow(/invalid_input/)
+    expect((await as(null, `select * from area_roads('ward', 'NOPE-1')`)).rows).toEqual([])
+  })
+
+  it('lets the reporter name the road while the report waits, and moderators correct it, logged', async () => {
+    const mine = (await as(MOD, `select submit_issue('pothole', 'Pothole on the ring road', null, 12.51, 76.88) as id`)).rows[0]!.id as string
+    await expect(as(BALA, `select set_my_report_road('${mine}', 'Ring Road')`)).rejects.toThrow(/not_found/)
+    await expect(as(MOD, `select set_my_report_road('${mine}', '!!')`)).rejects.toThrow(/invalid_input/)
+    await as(MOD, `select set_my_report_road('${mine}', '  Ring Road ')`)
+    expect((await db.query(`select road_name from public.issues where id = $1`, [mine])).rows).toEqual([{ road_name: 'Ring Road' }])
+
+    const published = (await db.query<{ id: string }>(`select id from public.issues where road_name = 'Hospital Road' limit 1`)).rows[0]!.id
+    await expect(as(ASHA, `select set_my_report_road('${published}', 'Other Road')`)).rejects.toThrow(/not_found/)
+    await expect(as(ASHA, `select set_issue_road('${published}', 'Other Road')`)).rejects.toThrow(/forbidden/)
+    await as(MOD, `select set_issue_road('${published}', 'Hospital Rd')`)
+    const log = await db.query(`select details from public.audit_logs where action = 'issue_road_set' order by id desc limit 1`)
+    expect((log.rows[0] as { details: unknown }).details).toEqual({ issue_id: published, from: 'Hospital Road', to: 'Hospital Rd' })
+    await expect(as(ASHA, `update issues set road_name = 'x' where id = '${published}'`)).rejects.toThrow(/permission denied/)
+  })
+})

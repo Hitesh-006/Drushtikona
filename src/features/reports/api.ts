@@ -24,8 +24,8 @@ function classify(error: unknown): ReportFailure {
   return 'unknown'
 }
 
-/** Uploads photos, then submits the report. If anything fails, uploaded photos are removed again. */
-export async function submitReport(input: ReportInput, photos: PreparedPhoto[]): Promise<string> {
+/** Uploads photos, then submits the report (and its road, if known). If anything fails, uploaded photos are removed again. */
+export async function submitReport(input: ReportInput, photos: PreparedPhoto[], road: string | null = null): Promise<string> {
   const supabase = requireSupabase()
   const paths: string[] = []
   try {
@@ -48,6 +48,8 @@ export async function submitReport(input: ReportInput, photos: PreparedPhoto[]):
       p_image_paths: paths,
     })
     if (error) throw new ReportError(classify(error))
+    // The road groups reports into road stretches. The report is already sent, so a failure here is not fatal.
+    if (road) await supabase.rpc('set_my_report_road', { p_issue: data, p_road: road }).then(() => undefined, () => undefined)
     return data
   } catch (error) {
     if (paths.length > 0) await supabase.storage.from(BUCKET).remove(paths).catch(() => undefined)

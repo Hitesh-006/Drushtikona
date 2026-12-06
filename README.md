@@ -147,6 +147,14 @@ that channel. /status is public: it checks the database, sign-in, photo storage 
 browser, and shows how quickly reports are reviewed and when the nightly photo cleanup last ran. For checks when
 nobody has the page open, a free outside monitor (for example UptimeRobot) can watch `/status` or your site address.
 
+## Road stretches
+
+Reports carry the name of the road they are on (filled in from the map on the report form; moderators can correct
+it on the issue page). Reports on the same-named road within 250 m of each other form a stretch. Issue pages and
+ward or district report cards show each stretch's reports, open problems, fixes, and repairs that did not last (the
+stretch was reported again within a year of a fix). The 250 m distance and the one-year window are set in
+`private.stretch_eps()` and `private.repair_window()` in `supabase/migrations/20261214120000_road_stretches.sql`.
+
 ## Nightly photo cleanup
 
 Photos uploaded but never attached to a report or fix claim (for example, the tab was closed) are deleted

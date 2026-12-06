@@ -8,11 +8,13 @@ import { areaLabel, areaParent, fetchAreaCard, fetchAreaHealth, fetchAreaTrend }
 import { band } from '@/features/neighbourhood/api'
 import { HealthCard, OpenProblems } from '@/features/neighbourhood/HealthCard'
 import { TrendChart } from '@/features/neighbourhood/TrendChart'
+import { fetchAreaRoads } from '@/features/roads/api'
+import { AreaRoads } from '@/features/roads/AreaRoads'
 import type { CardSpec } from '@/features/share/card'
 import { ShareBar } from '@/features/share/ShareBar'
 import { currentLanguage } from '@/i18n'
 import { formatDate } from '@/i18n/format'
-import type { AreaCard, AreaHealth, AreaKind } from '@/lib/database.types'
+import type { AreaCard, AreaHealth, AreaKind, RoadStretch } from '@/lib/database.types'
 import { cn } from '@/lib/utils'
 
 function Figure({ value, label, warn = false }: { value: number; label: string; warn?: boolean }) {
@@ -45,12 +47,13 @@ function ComplaintFigures({ card }: { card: AreaCard }) {
   )
 }
 
-function shareContent(card: AreaCard, h: AreaHealth, label: string, parent: string, url: string, t: ReturnType<typeof useTranslation>['t']) {
+function shareContent(card: AreaCard, h: AreaHealth, worst: RoadStretch | null, label: string, parent: string, url: string, t: ReturnType<typeof useTranslation>['t']) {
   const lines = [
     t('share.area.headline', { place: label, parent }),
     t('share.area.counts', { open: h.open_now, fixed: h.resolved }),
     h.score === null ? null : t('share.area.score', { score: h.score, band: t(`neighbourhood.bands.${band(h.score)}`) }),
     card.complaints_closed_still_open > 0 ? t('share.area.closedOpen', { n: card.complaints_closed_still_open }) : null,
+    worst ? t('share.area.road', { road: worst.road_name, n: worst.repairs_failed }) : null,
     t('share.area.see', { url }),
   ]
   const text = lines.filter(Boolean).join('\n')
@@ -82,6 +85,8 @@ export function AreaPage({ kind }: { kind: AreaKind }) {
   const id = card.data?.id
   const health = useQuery({ queryKey: ['area-health', kind, id], queryFn: () => fetchAreaHealth(kind, id!), enabled: Boolean(id) })
   const trend = useQuery({ queryKey: ['area-trend', kind, id], queryFn: () => fetchAreaTrend(kind, id!), enabled: Boolean(id) })
+  // Same query as the Roads section, so it is fetched once.
+  const roads = useQuery({ queryKey: ['area-roads', kind, code], queryFn: () => fetchAreaRoads(kind, code), enabled: Boolean(id) })
 
   if (card.isPending) return <p className="p-8" role="status">{t('common.loading')}</p>
   if (card.isError) {
@@ -106,7 +111,8 @@ export function AreaPage({ kind }: { kind: AreaKind }) {
   const label = areaLabel(a, t, lang)
   const parent = areaParent(a, lang)
   const url = `${window.location.origin}/${kind === 'ward' ? 'wards' : 'districts'}/${encodeURIComponent(a.code)}`
-  const share = health.data ? shareContent(a, health.data, label, parent, url, t) : null
+  const worst = roads.data?.find((r) => r.repairs_failed > 0) ?? null
+  const share = health.data ? shareContent(a, health.data, worst, label, parent, url, t) : null
 
   return (
     <main id="main" className="m-rise mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
@@ -143,6 +149,7 @@ export function AreaPage({ kind }: { kind: AreaKind }) {
         )}
         {health.data && <HealthCard h={health.data} scope={t('cards.chiScope', { place: label })} />}
         <ComplaintFigures card={a} />
+        <AreaRoads kind={kind} code={a.code} />
         <section aria-labelledby="trend-title" className="rounded-2xl border bg-card p-5 shadow-sm">
           <h2 id="trend-title" className="text-lg font-semibold">{t('neighbourhood.trend.title')}</h2>
           {trend.isError && <Notice tone="error">{t('neighbourhood.loadError')}</Notice>}

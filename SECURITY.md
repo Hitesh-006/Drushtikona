@@ -47,6 +47,9 @@
   Survey tables are closed to the API roles. Only moderators create or close surveys (logged in `audit_logs`). Answers
   are stored in a table with no user id or time; a separate table records who answered, only to prevent double answers.
   Results are totals, released only after 5 answers. A resident's home place is never shown to others.
+- Road names: a reporter can set the road only on their own report while it waits for review; moderators can change
+  any (logged in the audit log). Road analysis reads public reports only, so pending and rejected reports never
+  appear in a stretch.
 - Feedback is private to the sender and moderators; it goes through `submit_feedback` (sign-in, format, 5 a day) and
   is read only through `my_feedback` / `feedback_queue`. Page links in feedback are limited to paths on this site,
   so a moderator never gets a link to another website. Job runs are recorded only with the server key; the status

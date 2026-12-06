@@ -63,6 +63,10 @@ No custom APIs. The app uses Supabase's client library:
   `invalid_input`, `not_found`.
 - RPC `system_status()`: anyone; public counts and the last photo-cleanup run. `record_job_run(p_job, p_ok, p_detail)`:
   server key only (used by the nightly job).
+- RPC `area_roads(p_kind, p_code)`, `issue_road(p_issue)`: anyone; road stretches from public reports only.
+- RPC `set_my_report_road(p_issue, p_road)`: the reporter, while the report waits for review. `set_issue_road(p_issue,
+  p_road)`: moderators, any report, logged. Road: 2–120 characters with a letter or digit, or null to clear.
+  Errors: `forbidden`, `invalid_input`, `not_found`.
 - RPC `staff_list()`, `grant_role(p_email, p_role)`, `revoke_role(p_user, p_role)`: admins. Errors: `forbidden`,
   `not_found`, `already_has_role`, `own_admin`, `invalid_input`.
 - RPC `edit_my_report(p_issue, p_category, p_title, p_description, p_severity)`, `withdraw_my_report(p_issue)`: the

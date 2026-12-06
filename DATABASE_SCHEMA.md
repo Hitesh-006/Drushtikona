@@ -54,4 +54,6 @@ caller's rights, so Row Level Security still hides pending and rejected issues. 
 - `feedback` (sender, kind, message, optional page path / channel / issue, status new / planned / done / declined,
   moderator reply) and `job_runs` (background job, ok, detail, time; 90 days kept). Both closed to the API roles.
   `notifications` gains `feedback_id` and the kind `feedback_answered`.
+- `issues.road_name` (the road a report is on, 2–120 characters) and `issues.road_key` (generated: the name
+  normalised so spellings of one road match). Road stretches are computed on request, not stored.
 - Other planned tables are added in the phase that needs them.

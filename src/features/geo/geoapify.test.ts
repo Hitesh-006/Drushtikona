@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { GeoSearchError, homeLabel, reverseGeocode, searchPlaces, toPlace } from './geoapify'
+import { GeoSearchError, homeLabel, reverseGeocode, reverseLookup, searchPlaces, toPlace } from './geoapify'
 
 const good = {
   place_id: 'abc',
@@ -99,5 +99,21 @@ describe('reverseGeocode', () => {
     expect(await reverseGeocode(1, 2, { apiKey: 'k', fetcher: reply({}, 429) })).toBeNull()
     expect(await reverseGeocode(1, 2, { apiKey: 'k', fetcher: reply({ results: [{ nonsense: true }] }) })).toBeNull()
     expect(await reverseGeocode(1, 2, { apiKey: 'k', fetcher: vi.fn(async () => { throw new Error('offline') }) })).toBeNull()
+  })
+})
+
+describe('reverseLookup', () => {
+  const reply = (body: unknown) => vi.fn(async () => new Response(JSON.stringify(body), { status: 200 }))
+  it('gives the road from the same lookup as the landmark', async () => {
+    const result = { place_id: 'r1', formatted: '12, 9th Main Road, Jayanagar, Bengaluru', lat: 12.93, lon: 77.58, country_code: 'in', street: ' 9th Main Road ' }
+    expect(await reverseLookup(12.93, 77.58, { apiKey: 'k', fetcher: reply({ results: [result] }) })).toEqual({
+      label: '12, 9th Main Road, Jayanagar, Bengaluru',
+      street: '9th Main Road',
+    })
+  })
+  it('leaves the road empty when the answer has none or an odd one', async () => {
+    const base = { place_id: 'r1', formatted: 'Jayanagar, Bengaluru', lat: 12.93, lon: 77.58, country_code: 'in' }
+    expect((await reverseLookup(1, 2, { apiKey: 'k', fetcher: reply({ results: [base] }) })).street).toBeNull()
+    expect((await reverseLookup(1, 2, { apiKey: 'k', fetcher: reply({ results: [{ ...base, street: 'x'.repeat(200) }] }) })).street).toBeNull()
   })
 })

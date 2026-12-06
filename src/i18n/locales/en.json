@@ -303,7 +303,11 @@
       "photo": "A photo could not be uploaded. Remove it or try again.",
       "unknown": "Could not send your report. Check your connection and try again."
     },
-    "landmarkSuggested": "Filled in from the map pin. Change it if a nearby landmark is easier to find."
+    "landmarkSuggested": "Filled in from the map pin. Change it if a nearby landmark is easier to find.",
+    "roadLabel": "Road (optional)",
+    "roadHint": "The road the problem is on. It groups reports on the same road.",
+    "roadSuggested": "Filled in from the map. Correct it if it is wrong.",
+    "roadInvalid": "Write the road name with 2 to 120 characters, or leave it empty."
   },
   "location": {
     "legend": "Where is it?",
@@ -950,7 +954,8 @@
       "counts": "Open problems: {{open}}. Fixed in the last 6 months: {{fixed}}.",
       "score": "Civic Health Index: {{score}}/100 ({{band}}).",
       "closedOpen": "Complaints the authority closed while the problem is still there: {{n}}.",
-      "see": "See the details: {{url}}"
+      "see": "See the details: {{url}}",
+      "road": "Road where repairs did not last: {{road}} ({{n}})."
     },
     "card": {
       "daysOpen": "days open",
@@ -1229,5 +1234,24 @@
       "late": "It has not worked for 2 days or more."
     },
     "noHistory": "Drushtikona has no uptime history yet. If something stays broken, tell the moderators through Feedback."
+  },
+  "roads": {
+    "on": "On {{road}}",
+    "stretch": "Reports on this stretch (about {{m}} m): {{n}}. Open: {{open}}. Fixed: {{fixed}}.",
+    "failed": "Repairs that did not last: {{n}}.",
+    "noneFailed": "No failed repairs recorded.",
+    "alone": "The only public report on this stretch so far.",
+    "seeAll": "See all roads in this area",
+    "correct": "Correct the road name",
+    "add": "Add the road name",
+    "nameLabel": "Road name",
+    "nameHint": "As people know it, for example 5th Main Road. Leave empty to remove it.",
+    "save": "Save road",
+    "saveError": "Could not save the road. Try again.",
+    "title": "Roads",
+    "scope": "Stretches with two or more public reports. Roads whose repairs did not last come first.",
+    "loadError": "Could not load the roads. Try again later.",
+    "none": "No road has two or more reports here yet.",
+    "how": "A stretch is reports on the same-named road within 250 m of each other. Road names come from the map lookup when a report is made (OpenStreetMap data via Geoapify), and moderators can correct them; reports without a road name are not included. A repair did not last when the stretch was reported again within a year of the fix."
   }
 }
