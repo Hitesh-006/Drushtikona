@@ -11,13 +11,8 @@
     <meta property="og:description" content="Report a civic problem, take it to the authority, and follow it until neighbours confirm the fix." />
     <meta property="og:type" content="website" />
     <title>Drushtikona</title>
-    <script>
-  try {
-    var dark = localStorage.getItem("civictrack.theme") === "dark";
-    if (dark) document.documentElement.classList.add("dark");
-    document.documentElement.style.colorScheme = dark ? "dark" : "light";
-  } catch (e) {}
-</script>
+    <!-- Applies the saved theme before the page paints. A file, not inline, so the security policy can forbid inline scripts. -->
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

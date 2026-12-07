@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures.ts'
 import { mockSupabase } from './support.ts'
 
 // Runs against a second dev server that has VITE_TURNSTILE_SITE_KEY set (see playwright.config.ts).

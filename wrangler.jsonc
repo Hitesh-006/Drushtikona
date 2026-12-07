@@ -1,0 +1,11 @@
+// Cloudflare Workers static assets: serves the built site (dist/) with no server code.
+// Unknown paths such as /wards/W-150 get index.html, and the app shows the page. Headers come from dist/_headers.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "drushtikona",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

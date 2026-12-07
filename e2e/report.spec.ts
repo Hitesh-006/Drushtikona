@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures.ts'
 import { mockSupabase, tinyPng } from './support.ts'
 
 const UID = '00000000-0000-0000-0000-00000000000a'

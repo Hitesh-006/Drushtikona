@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures.ts'
 import { mockSupabase } from './support.ts'
 
 const ID = '44444444-4444-4444-8444-444444444444'

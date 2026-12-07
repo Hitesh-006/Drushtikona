@@ -217,9 +217,16 @@
 - [x] 8 database tests (1 deliberate break caught), 4 browser tests; all 8 languages
 - [ ] Migration applied; register with a place chosen, confirm the email, the dashboard shows nearby issues
 
-## Phase 12
+## Phase 12: Deployment (awaiting live verification)
 
-Not started.
+- [x] Cloudflare Workers static assets (free): `wrangler.jsonc`; page addresses get the app (checked in Cloudflare's local runtime)
+- [x] Security headers generated at build time into `dist/_headers`: Content-Security-Policy, framing protection, nosniff, referrer and permissions policies, long caching for hashed files
+- [x] The dark-mode theme script moved from inline to `/theme.js`, so the policy can forbid inline scripts
+- [x] Browser tests run a production build with these headers (7 spec files and the bot check); any blocked request fails a test (they found two real gaps, inline map styles and the status page's tile check, now allowed; 1 deliberate break caught)
+- [x] `npm run smoke` and the hourly check also check the live site when `SITE_URL` is set: deep link served, policy present and pointing at this database, framing protection
+- [x] README: step-by-step deployment, Supabase redirect URLs, SMTP, key restrictions, roll back
+- [x] 3 unit tests for the headers, 7 for the live-site check, 3 browser tests for the production build
+- [ ] Site created on Cloudflare, Supabase URLs and SMTP set, `npm run smoke` with `SITE_URL` passes, manual pass done
 
 ## Known limitations
 
@@ -233,5 +240,5 @@ Not started.
 - Unattached photos still count toward the 30 uploads a day until the nightly cleanup removes them; there is no per-user byte quota yet.
 - The landmark note is not shown publicly; only the reporter and moderators see it.
 - A home locality typed instead of chosen (when the search cannot find it) has no point on the map until the resident chooses it from the list in their profile.
-- Browser tests mock Supabase and Geoapify. `npm run smoke` checks the real hosted project (read-only, public key); sign-in, email and uploads are still checked by hand.
+- Browser tests mock Supabase and Geoapify; the security headers are tested on a local production build, and on the live site only by `npm run smoke` with `SITE_URL`. `npm run smoke` checks the real hosted project (read-only, public key); sign-in, email and uploads are still checked by hand.
 - The hourly outside check runs on GitHub's schedule, which can start runs late and stops scheduled runs after 60 days with no commits to the repository (re-enable it from the Actions tab). It checks that the services answer and stay locked down, not every page.

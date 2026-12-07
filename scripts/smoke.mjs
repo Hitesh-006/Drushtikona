@@ -51,7 +51,7 @@ export function keyKind(key) {
 }
 
 /** Runs every check; returns [{ name, ok, detail }]. Never writes anything. */
-export async function smoke(supabase, { url, key, fetcher = fetch }) {
+export async function smoke(supabase, { url, key, site, fetcher = fetch }) {
   const results = []
   const check = async (name, run) => {
     try {
@@ -147,8 +147,24 @@ export async function smoke(supabase, { url, key, fetcher = fetch }) {
     if (channels === 0) fail('no channels; run db push')
     return `${channels} channels`
   })
+  if (site) {
+    await check('The website answers deep links, with its security headers', async () => {
+      if (!site.startsWith('https://')) fail('SITE_URL must start with https://')
+      // A page address the server has no file for: the host must still send the app, not a 404.
+      const res = await fetcher(new URL('/wards/smoke-check', site), { redirect: 'follow', headers: browserVisit })
+      if (!res.ok) fail(`HTTP ${res.status} for a page address; check not_found_handling in wrangler.jsonc`)
+      if (!(res.headers.get('content-type') ?? '').includes('text/html')) fail('the page is not HTML')
+      const csp = res.headers.get('content-security-policy') ?? ''
+      if (!csp) fail('no Content-Security-Policy header; is dist/_headers deployed?')
+      if (!csp.includes(new URL(url).origin)) fail('the security policy does not allow this database; rebuild with the right VITE_SUPABASE_URL')
+      if (res.headers.get('x-frame-options') !== 'DENY') fail('X-Frame-Options is missing')
+    })
+  }
   return results
 }
+
+/** Sent like a browser opening the page: Cloudflare serves the app for page addresses on navigation. */
+const browserVisit = { accept: 'text/html', 'sec-fetch-mode': 'navigate' }
 
 /** One short line for the status history: which checks failed, never any data. */
 export function summary(results) {
@@ -170,7 +186,9 @@ if (process.argv[1]?.endsWith('smoke.mjs')) {
     process.exit(1)
   }
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
-  const results = await smoke(supabase, { url, key })
+  // Optional: the deployed site's address (for example https://drushtikona.<name>.workers.dev).
+  const site = process.env.SITE_URL || undefined
+  const results = await smoke(supabase, { url, key, site })
   for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? `: ${r.detail}` : ''}`)
   const failed = results.filter((r) => !r.ok).length
   console.log(failed ? `\n${failed} check(s) failed.` : '\nAll checks passed.')

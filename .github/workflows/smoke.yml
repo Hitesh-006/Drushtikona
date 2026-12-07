@@ -18,6 +18,8 @@ jobs:
     env:
       VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      # Optional: the live site's address, a repository variable (not a secret), e.g. https://drushtikona.<name>.workers.dev
+      SITE_URL: ${{ vars.SITE_URL }}
       # Optional: only used to record the result for the status page. The checks use the public key.
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
     steps:

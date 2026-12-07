@@ -99,3 +99,42 @@ describe('recording the hourly check', () => {
     expect(await recordRun({ rpc: async () => ({ data: null, error: { message: 'permission denied' } }) }, passed)).toBe('permission denied')
   })
 })
+
+describe('the deployed website', () => {
+  const page = (headers: Record<string, string>, status = 200) => vi.fn(async () => new Response('<!doctype html>', { status, headers }))
+  const good = {
+    'content-type': 'text/html; charset=utf-8',
+    'content-security-policy': "default-src 'self'; connect-src 'self' https://x.supabase.co",
+    'x-frame-options': 'DENY',
+  }
+  const siteCheck = async (fetcher: typeof fetch, site = 'https://drushtikona.example.dev') => {
+    const results = await smoke(project(), { url: 'https://x.supabase.co', key: 'sb_publishable_abc', site, fetcher })
+    return results.find((r) => r.name.startsWith('The website answers'))!
+  }
+
+  it('is skipped when no site address is given', async () => {
+    expect((await run(project())).some((r) => r.name.startsWith('The website answers'))).toBe(false)
+  })
+
+  it('passes when a deep link returns the app with the headers', async () => {
+    const fetcher = page(good)
+    expect(await siteCheck(fetcher)).toMatchObject({ ok: true })
+    expect(fetcher).toHaveBeenCalledWith(new URL('https://drushtikona.example.dev/wards/smoke-check'), {
+      redirect: 'follow',
+      headers: { accept: 'text/html', 'sec-fetch-mode': 'navigate' },
+    })
+  })
+
+  it.each([
+    ['a 404 for page addresses', page(good, 404), /HTTP 404/],
+    ['no security policy', page({ ...good, 'content-security-policy': '' }), /no Content-Security-Policy/],
+    ['a policy for another database', page({ ...good, 'content-security-policy': "connect-src 'self' https://other.supabase.co" }), /does not allow this database/],
+    ['no frame protection', page({ ...good, 'x-frame-options': '' }), /X-Frame-Options/],
+  ])('fails with %s', async (_, fetcher, message) => {
+    expect((await siteCheck(fetcher as unknown as typeof fetch)).detail).toMatch(message)
+  })
+
+  it('refuses a site address without https', async () => {
+    expect((await siteCheck(page(good), 'http://drushtikona.example.dev')).detail).toMatch(/https/)
+  })
+})

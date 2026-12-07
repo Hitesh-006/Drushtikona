@@ -204,7 +204,67 @@ website.
 
 ## Deployment
 
-Planned for Phase 12.
+The site is static files (`dist/`) served by Cloudflare Workers (free plan), built from GitHub on every push to
+`main`. There is no server code; the database, sign-in and photos stay in Supabase. In these steps,
+`<site>` means your live address, for example `https://drushtikona.<your-subdomain>.workers.dev`.
+
+What the repository already does:
+- `wrangler.jsonc` serves `dist/` and sends the app for page addresses such as `/wards/W-150`, so links and refreshes work.
+- The build writes `dist/_headers` (from `src/lib/securityHeaders.ts`): a Content-Security-Policy that allows scripts
+  only from the site and Cloudflare's bot check, and connections only to your Supabase project and Geoapify; it also
+  stops other sites from framing Drushtikona. The browser tests run against a production build with these headers
+  and fail on anything the policy blocks.
+
+### 1. Before the first deploy
+
+- `npm run check` and `npm run test:e2e` pass, and `npm run smoke` passes against your project.
+- `.env.local` is not in git (`npm run check` fails if it is).
+- Both of you have pulled the same `main`.
+
+### 2. Create the site on Cloudflare
+
+1. Sign up at cloudflare.com (free). Dashboard > **Workers & Pages** > **Create application** > **Import a repository**,
+   connect GitHub and choose `Hitesh-006/Drushtikona`.
+2. Project name `drushtikona`. Build command `npm run build`. Deploy command: leave `npx wrangler deploy`.
+3. Under **Build variables** (Advanced settings) add the same public values as your `.env.local`:
+   `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_GEOAPIFY_API_KEY`, and `VITE_TURNSTILE_SITE_KEY` if you
+   use Turnstile. **Never** add the service-role key here: everything in a `VITE_` variable is sent to browsers (the
+   build stops if it sees one).
+4. **Deploy**. When it finishes, the dashboard shows `<site>`. Every push to `main` deploys again; a failed build
+   leaves the previous version online.
+
+Changing a build variable needs a new build: Deployments > retry, or push a commit.
+
+### 3. Point Supabase, Geoapify and Turnstile at the live address
+
+- Supabase > Authentication > URL Configuration: set **Site URL** to `<site>` and add the redirect URLs
+  `<site>/auth/callback` and `<site>/reset-password`. Keep the `http://localhost:5173` ones for development.
+  Without this, confirmation and password-reset emails link to localhost.
+- Supabase > Authentication > Emails > SMTP Settings: connect a free SMTP service (see "Authentication settings").
+  The built-in sender only reaches your own team, 2 emails an hour, so strangers could not confirm their accounts.
+- Geoapify dashboard: add `<site>` to the key's allowed origins.
+- Cloudflare Turnstile (if used): add the site's hostname to the widget.
+
+### 4. Check the live site
+
+1. Add `SITE_URL=<site>` to `.env.local` and run `npm run smoke`. The extra check opens a page address on the live
+   site and confirms the app, the security policy (with your database in it) and the framing protection are there.
+2. GitHub > Settings > Secrets and variables > Actions > **Variables**: add `SITE_URL` = `<site>`. The hourly live check
+   then checks the website too.
+3. By hand, in a private window: register with a new email and a place chosen from the list, confirm the email,
+   log in, report an issue with a photo, approve it as a moderator, open its page, share it, and refresh on that
+   page. Then try "Forgot password". Look at /status.
+4. Make yourself admin on the live project if you have not (`npm run make-admin`, see "Granting a role").
+
+### Undoing a bad release
+
+Cloudflare dashboard > your Worker > **Deployments**: choose the previous version and roll back. Database
+migrations are not undone this way; fix them with a new migration.
+
+### Custom domain (optional)
+
+A `.workers.dev` address is free. A domain of your own costs money each year, so it is not part of the plan.
+If you add one later, repeat step 3 with the new address.
 
 ## Reporting issues and photos (Phase 5)
 

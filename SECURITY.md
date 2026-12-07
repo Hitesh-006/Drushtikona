@@ -64,6 +64,15 @@
   the public key for every check; the server key (a repository secret) is used only to record pass/fail and the
   names of failed checks.
 - Keys in git: `npm run check` and CI fail if any `.env` file other than `.env.example` is tracked.
+- Response headers (deployed site): a Content-Security-Policy that allows scripts only from the site itself and
+  Cloudflare Turnstile (no inline or injected scripts), connections only to the configured Supabase project and
+  Geoapify, images also from map tiles and signed photo URLs, and no framing (`frame-ancestors 'none'`,
+  `X-Frame-Options: DENY`); plus `nosniff`, a strict referrer policy and a permissions policy that only allows
+  location. Inline styles are allowed because Leaflet uses them; styles cannot run code. The policy is generated
+  from `VITE_SUPABASE_URL` (origin only) by `src/lib/securityHeaders.ts`, and the production browser tests fail on
+  any request it blocks.
+- Build variables on Cloudflare hold only public `VITE_` values; the service-role key exists only in GitHub
+  Actions secrets and on the maintainer's computer.
 - Complaints: Drushtikona never contacts an authority. Complaint records are written only through
   `record_complaint` / `update_complaint` / `remove_complaint`, which check sign-in, ownership, issue status, input
   format and a daily limit in the database. The person who filed is never exposed (only "a resident", "the reporter"
