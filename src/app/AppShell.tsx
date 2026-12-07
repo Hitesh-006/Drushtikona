@@ -11,6 +11,7 @@ import { useLogout } from '@/features/auth/useLogout'
 import { useRoles } from '@/features/auth/useRoles'
 import { fetchUnreadCount } from '@/features/community/api'
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher'
+import { ThemeToggle } from "@/components/theme-toggle";
 import { TranslationNotice } from '@/i18n/TranslationNotice'
 import { cn } from '@/lib/utils'
 import { adminNav, mainNav, moderationNav, secondaryNav, type NavItem } from './nav'
@@ -87,6 +88,7 @@ export function AppShell() {
             <LogOut aria-hidden className="size-4" />
             {t('common.logOut')}
           </Button>
+          <ThemeToggle />
           <LanguageSwitcher className="mt-3" />
         </nav>
       </aside>
