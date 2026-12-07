@@ -1252,6 +1252,7 @@
     "scope": "Stretches with two or more public reports. Roads whose repairs did not last come first.",
     "loadError": "Could not load the roads. Try again later.",
     "none": "No road has two or more reports here yet.",
-    "how": "A stretch is reports on the same-named road within 250 m of each other. Road names come from the map lookup when a report is made (OpenStreetMap data via Geoapify), and moderators can correct them; reports without a road name are not included. A repair did not last when the stretch was reported again within a year of the fix."
+    "how": "A stretch is reports on the same-named road within 250 m of each other. Road names come from the map lookup when a report is made (OpenStreetMap data via Geoapify), and moderators can correct them; reports without a road name are not included. A repair did not last when the stretch was reported again within a year of the fix.",
+    "theme": { "toDark": "...", "toLight": "..." }
   }
 }

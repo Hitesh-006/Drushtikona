@@ -9,6 +9,7 @@ import { buttonVariants } from '@/components/ui/button-variants'
 import { useAuth } from '@/features/auth/context'
 import { useLogout } from '@/features/auth/useLogout'
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher'
+import { ThemeToggle } from "@/components/theme-toggle";
 import { TranslationNotice } from '@/i18n/TranslationNotice'
 import { env } from '@/lib/supabase'
 
@@ -24,6 +25,7 @@ export function PublicLayout() {
         <nav aria-label={t('common.mainNav')} className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
           <Logo />
           <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
+            <ThemeToggle />
             <LanguageSwitcher />
             <Link className="hidden px-2 py-1 hover:underline sm:inline" to="/explore">
               {t('common.explore')}
