@@ -65,6 +65,41 @@ describe('new accounts', () => {
     expect(rows).toEqual([{ display_name: 'a'.repeat(49), home_locality_text: null }])
   })
 
+  it('keep a home place chosen from search at sign-up', async () => {
+    const id = '00000000-0000-0000-0000-0000000000f1'
+    await addUser(id, {
+      display_name: 'Chitra', home_locality_text: 'Jayanagar, Bengaluru', home_place_ref: 'geo-123',
+      home_lat: 12.925, home_lng: 77.593, home_city: 'Bengaluru', home_country_code: 'IN',
+    })
+    const { rows } = await as(id, 'select home_locality_text, home_place_ref, home_lat, home_lng, home_city, home_country_code from profiles')
+    expect(rows).toEqual([{
+      home_locality_text: 'Jayanagar, Bengaluru', home_place_ref: 'geo-123', home_lat: 12.925, home_lng: 77.593,
+      home_city: 'Bengaluru', home_country_code: 'IN',
+    }])
+  })
+
+  it.each(([
+    ['text instead of numbers', { home_lat: '12.9', home_lng: '77.5' }],
+    ['out of range', { home_lat: 91, home_lng: 77.5 }],
+    ['half a point', { home_lng: undefined }],
+    ['no place reference', { home_place_ref: undefined }],
+    ['an over-long place reference', { home_place_ref: 'x'.repeat(201) }],
+    ['a longitude out of range', { home_lng: -181 }],
+  ] as [string, object][]).map(([label, change], i) => [label, change, i] as const))('drop a malformed home point (%s) but still register', async (_, change, i) => {
+    const id = `00000000-0000-0000-0000-0000000000f${i + 2}`
+    const meta = { home_locality_text: 'Jayanagar', home_place_ref: 'geo-1', home_lat: 12.9, home_lng: 77.5, home_city: 'Bengaluru', home_country_code: 'IN', ...change }
+    await addUser(id, meta)
+    const { rows } = await as(id, 'select home_locality_text, home_place_ref, home_lat, home_city, home_country_code from profiles')
+    expect(rows).toEqual([{ home_locality_text: 'Jayanagar', home_place_ref: null, home_lat: null, home_city: null, home_country_code: null }])
+  })
+
+  it('drop a malformed city or country but keep the point', async () => {
+    const id = '00000000-0000-0000-0000-0000000000f8'
+    await addUser(id, { home_locality_text: 'Jayanagar', home_place_ref: 'geo-1', home_lat: 12.9, home_lng: 77.5, home_city: '   ', home_country_code: 'india' })
+    const { rows } = await as(id, 'select home_lat, home_city, home_country_code from profiles')
+    expect(rows).toEqual([{ home_lat: 12.9, home_city: null, home_country_code: null }])
+  })
+
   it('fall back to a default name, including accounts older than the migration', async () => {
     for (const id of [ADMIN, EARLY]) {
       const { rows } = await as(id, 'select display_name from profiles')

@@ -2,7 +2,9 @@
 
 No custom APIs. The app uses Supabase's client library:
 
-- Auth: sign up, sign in, sign out, resend confirmation, password reset and update.
+- Auth: sign up, sign in, sign out, resend confirmation, password reset and update. Sign-up details:
+  `display_name`, `home_locality_text`, and for a place chosen from search `home_place_ref`, `home_lat`, `home_lng`
+  (numbers), `home_city`, `home_country_code`.
 - `profiles`: select and update own row.
 - `user_roles`: select own rows.
 - RPC `issues_in_bounds(min_lng, min_lat, max_lng, max_lat, categories, min_severity, max_rows)`:

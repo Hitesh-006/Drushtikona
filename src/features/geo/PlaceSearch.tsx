@@ -7,7 +7,19 @@ import { GeoSearchError, searchErrorKey, searchPlaces, type Place } from './geoa
 const MIN_CHARS = 3
 
 /** Accessible search box (ARIA combobox). Requests wait for a pause in typing and are cached. */
-export function PlaceSearch({ apiKey, onSelect }: { apiKey: string; onSelect: (place: Place) => void }) {
+export function PlaceSearch({
+  apiKey,
+  onSelect,
+  label,
+  errorId,
+}: {
+  apiKey: string
+  onSelect: (place: Place) => void
+  /** Defaults to "Search for a locality". */
+  label?: string
+  /** Id of an error message shown by the form; marks the box invalid and links the message. */
+  errorId?: string
+}) {
   const { t } = useTranslation()
   const id = useId()
   const listId = `${id}-list`
@@ -63,7 +75,7 @@ export function PlaceSearch({ apiKey, onSelect }: { apiKey: string; onSelect: (p
   return (
     <div className="relative">
       <label htmlFor={id} className="block text-sm font-medium">
-        {t('geo.searchLabel')}
+        {label ?? t('geo.searchLabel')}
       </label>
       <input
         id={id}
@@ -73,6 +85,8 @@ export function PlaceSearch({ apiKey, onSelect }: { apiKey: string; onSelect: (p
         aria-expanded={showList}
         aria-controls={listId}
         aria-autocomplete="list"
+        aria-invalid={errorId ? true : undefined}
+        aria-describedby={errorId}
         aria-activedescendant={showList && active >= 0 ? `${id}-opt-${active}` : undefined}
         value={text}
         placeholder={t('geo.placeholder')}
@@ -85,7 +99,7 @@ export function PlaceSearch({ apiKey, onSelect }: { apiKey: string; onSelect: (p
         onKeyDown={onKeyDown}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
       />
       <ul
         id={listId}

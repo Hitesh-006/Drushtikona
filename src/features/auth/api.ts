@@ -1,3 +1,4 @@
+import type { Place } from '@/features/geo/geoapify'
 import { requireSupabase } from '@/lib/supabase'
 import { setRecovery } from './recovery'
 
@@ -8,6 +9,8 @@ export async function signUp(input: {
   password: string
   displayName: string
   localityText: string
+  /** A place chosen from search results; its point is kept with the profile. */
+  home?: Place | null
   captchaToken?: string
 }) {
   const { data, error } = await requireSupabase().auth.signUp({
@@ -16,7 +19,17 @@ export async function signUp(input: {
     options: {
       emailRedirectTo: appUrl('/auth/callback'),
       captchaToken: input.captchaToken,
-      data: { display_name: input.displayName, home_locality_text: input.localityText },
+      data: {
+        display_name: input.displayName,
+        home_locality_text: input.localityText,
+        ...(input.home && {
+          home_place_ref: input.home.id,
+          home_lat: input.home.lat,
+          home_lng: input.home.lng,
+          home_city: input.home.city,
+          home_country_code: input.home.countryCode,
+        }),
+      },
     },
   })
   if (error) throw error

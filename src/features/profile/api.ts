@@ -11,13 +11,19 @@ export async function getProfile(userId: string) {
   return data
 }
 
+const noPoint = { home_place_ref: null, home_lat: null, home_lng: null, home_city: null, home_country_code: null }
+
+/** A typed locality replaces the chosen place, so the name and the point on the map never disagree. */
 export async function updateProfile(
   userId: string,
-  input: { displayName: string; localityText: string },
+  input: { displayName: string; localityText?: string },
 ) {
   const { error } = await requireSupabase()
     .from('profiles')
-    .update({ display_name: input.displayName, home_locality_text: input.localityText })
+    .update({
+      display_name: input.displayName,
+      ...(input.localityText !== undefined && { home_locality_text: input.localityText, ...noPoint }),
+    })
     .eq('id', userId)
     .select('id')
     .single()
@@ -35,6 +41,16 @@ export async function saveHomePlace(userId: string, place: Place) {
       home_city: place.city,
       home_country_code: place.countryCode,
     })
+    .eq('id', userId)
+    .select('id')
+    .single()
+  if (error) throw error
+}
+
+export async function clearHomePlace(userId: string) {
+  const { error } = await requireSupabase()
+    .from('profiles')
+    .update({ home_locality_text: null, ...noPoint })
     .eq('id', userId)
     .select('id')
     .single()

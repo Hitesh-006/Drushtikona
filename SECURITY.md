@@ -6,7 +6,9 @@
 - Row Level Security on every application table, with explicit minimal grants (tested).
 - Roles are stored apart from profiles; users cannot write them (tested).
 - Role changes are audited; API roles and the server key cannot edit the log.
-- Sign-up metadata is bounded and never used for authorisation.
+- Sign-up metadata is bounded and never used for authorisation. A home place in it is checked (numbers in range, a
+  place reference, both coordinates) and dropped if malformed; it is the same data the resident may set on their
+  own profile, and only the street-free area is kept.
 - Email confirmation and password reset use the PKCE flow.
 - Post-login redirects are limited to in-app paths.
 

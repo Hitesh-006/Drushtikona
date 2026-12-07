@@ -208,6 +208,15 @@
 - [x] 1 database test (1 deliberate break caught), 3 unit tests, 3 browser tests; all 8 languages
 - [ ] Migration applied, secrets added, "Run workflow" passes, /status shows the run
 
+## Home locality from the list (awaiting live verification)
+
+- [x] Registration asks residents to choose their locality from place search, so the name and the point on the map match; typing it is still possible when the search cannot find it or is down
+- [x] The chosen place is saved with the account when the email is confirmed (checked in the database; bad values are dropped)
+- [x] The profile shows whether the home locality is on the map, lets residents choose a new one from the list or remove it; saving the display name no longer touches it
+- [x] Without a place-search key, the typed field is used as before
+- [x] 8 database tests (1 deliberate break caught), 4 browser tests; all 8 languages
+- [ ] Migration applied; register with a place chosen, confirm the email, the dashboard shows nearby issues
+
 ## Phase 12
 
 Not started.
@@ -223,6 +232,6 @@ Not started.
 - Automated sign-ups are slowed by Turnstile and by Supabase Auth rate limits, which are dashboard settings (see README, "Authentication settings"); they are not in the repository.
 - Unattached photos still count toward the 30 uploads a day until the nightly cleanup removes them; there is no per-user byte quota yet.
 - The landmark note is not shown publicly; only the reporter and moderators see it.
-- Locality is free text at registration; a verified place is chosen on the map page.
+- A home locality typed instead of chosen (when the search cannot find it) has no point on the map until the resident chooses it from the list in their profile.
 - Browser tests mock Supabase and Geoapify. `npm run smoke` checks the real hosted project (read-only, public key); sign-in, email and uploads are still checked by hand.
 - The hourly outside check runs on GitHub's schedule, which can start runs late and stops scheduled runs after 60 days with no commits to the repository (re-enable it from the Actions tab). It checks that the services answer and stay locked down, not every page.

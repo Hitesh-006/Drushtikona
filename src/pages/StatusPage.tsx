@@ -42,7 +42,8 @@ export function StatusPage() {
   const f = figures.data
   const hours = (n: number | null) => (n === null ? '–' : n < 1 ? t('systemStatus.underHour') : t('systemStatus.hours', { n: Math.round(n) }))
   const cleanupLate = f?.cleanup_last_success ? daysBetween(f.cleanup_last_success) >= CLEANUP_LATE_DAYS : false
-  const liveLate = f?.live_last_run ? Date.now() - new Date(f.live_last_run).getTime() > LIVE_LATE_HOURS * 3_600_000 : false
+  // Measured against the database clock, so a wrong clock on the visitor's device does not matter.
+  const liveLate = f?.live_last_run ? new Date(f.server_time).getTime() - new Date(f.live_last_run).getTime() > LIVE_LATE_HOURS * 3_600_000 : false
 
   return (
     <main id="main" className="m-rise mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">

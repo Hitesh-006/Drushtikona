@@ -120,7 +120,8 @@
     "landmarkShort": "Landmark needs at least 2 characters",
     "chooseLocation": "Choose the location on the map",
     "latRange": "Latitude must be between -90 and 90",
-    "lngRange": "Longitude must be between -180 and 180"
+    "lngRange": "Longitude must be between -180 and 180",
+    "chooseLocality": "Choose your locality from the list, or type it instead"
   },
   "authErrors": {
     "invalid_credentials": "Email or password is incorrect.",
@@ -185,7 +186,11 @@
       "confirming": "Confirming…",
       "failed": "We could not log you in from this link. If you opened it in a different browser, your email may already be confirmed. An expired link will not work.",
       "retry": "Log in or request a new link"
-    }
+    },
+    "localityPickHint": "Choose your neighbourhood from the list, so nearby reports and surveys use the right place. Only the area is saved, never your street address.",
+    "typeInstead": "Can't find it? Type it instead",
+    "searchInstead": "Search the list instead",
+    "changePlace": "Change"
   },
   "profile": {
     "title": "Your profile",
@@ -198,7 +203,15 @@
     "saved": "Profile saved.",
     "saveError": "Could not save your profile.",
     "save": "Save changes",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "homeTitle": "Home locality",
+    "homeChosen": "Your home locality: {{place}}.",
+    "homeTyped": "You typed “{{place}}”. It is not linked to a place on the map, so nearby reports and surveys cannot use it. Choose it from the list below.",
+    "homeNone": "You haven’t set a home locality. Choose it from the list below.",
+    "changeHome": "Search for a new home locality",
+    "removeHome": "Remove home locality",
+    "homeRemoved": "Home locality removed.",
+    "homeRemoveError": "Could not remove your home locality."
   },
   "dashboard": {
     "welcome": "Welcome, {{name}}",

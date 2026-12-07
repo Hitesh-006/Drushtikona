@@ -20,8 +20,10 @@ caller's rights, so Row Level Security still hides pending and rejected issues. 
 - `profiles.home_place_ref`, `home_lat`, `home_lng`, `home_city`, `home_country_code` hold the place a
   resident picked from search results. They are private to the resident and are not written to
   `localities`, which stays reserved for verified data.
-- `profiles.home_locality_text` is what the resident typed. `home_locality_id` stays empty until
-  verified localities exist.
+- `profiles.home_locality_text` is the name of that place, or what the resident typed when the search could not
+  find it (then the point is empty). `home_locality_id` stays empty until verified localities exist.
+- A place chosen at registration travels in the sign-up details and is copied into the profile by
+  `private.handle_new_user` when the account is created; malformed values are dropped, never an error.
 - Email addresses stay in `auth.users`.
 - The `private` schema holds trigger functions and `has_role`, and is not exposed by the API.
 - `issues.place_label` is an optional landmark note (2–200 characters). It is not granted to the API roles.
