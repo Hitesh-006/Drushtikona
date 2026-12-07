@@ -9,6 +9,7 @@ import { buttonVariants } from '@/components/ui/button-variants'
 import { useAuth } from '@/features/auth/context'
 import { useLogout } from '@/features/auth/useLogout'
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher'
+import { ThemeToggle } from "@/components/theme-toggle";
 import { TranslationNotice } from '@/i18n/TranslationNotice'
 import { env } from '@/lib/supabase'
 
