@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isLanguageCode, languages } from './languages'
 import { currentLanguage, setLanguage } from './index'
+import { ThemeToggle } from "@/components/theme-toggle";
 
 /** Names are written in their own language, so a resident can find theirs without reading English. */
 export function LanguageSwitcher({ className = '' }: { className?: string }) {
