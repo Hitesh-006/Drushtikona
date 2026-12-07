@@ -13,8 +13,7 @@
     <title>Drushtikona</title>
     <script>
   try {
-    var t = localStorage.getItem("civictrack.theme");
-    var dark = t === "dark" || ((t === null || t === "system") && matchMedia("(prefers-color-scheme: dark)").matches);
+    var dark = localStorage.getItem("civictrack.theme") === "dark";
     if (dark) document.documentElement.classList.add("dark");
     document.documentElement.style.colorScheme = dark ? "dark" : "light";
   } catch (e) {}
