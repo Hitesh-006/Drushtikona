@@ -397,6 +397,10 @@ export type SystemStatus = {
   cleanup_last_run: string | null
   cleanup_last_ok: boolean | null
   cleanup_last_success: string | null
+  live_last_run: string | null
+  live_last_ok: boolean | null
+  live_runs_7d: number
+  live_ok_7d: number
 }
 
 export type StretchIssue = {

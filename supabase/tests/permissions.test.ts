@@ -1889,6 +1889,26 @@ describe('system status', () => {
     const pending = (await db.query<{ n: number }>(`select count(*)::int as n from public.issues where status = 'PENDING_REVIEW'`)).rows[0]!.n
     expect(after.pending_now).toBe(pending)
   })
+
+  it('keeps an hourly check history that only the server key can add to', async () => {
+    const before = (await as(null, 'select live_last_run, live_runs_7d, live_ok_7d from system_status()')).rows[0]!
+    expect(before).toEqual({ live_last_run: null, live_runs_7d: 0, live_ok_7d: 0 })
+    await expect(as(ASHA, `select record_job_run('live_check', true)`)).rejects.toThrow(/permission denied/)
+    await expect(as(null, `select record_job_run('live_check', true)`)).rejects.toThrow(/permission denied/)
+    await db.exec('set role service_role')
+    try {
+      await db.query(`select record_job_run('live_check', true, 'All 8 checks passed')`)
+      await db.query(`select record_job_run('live_check', true, 'All 8 checks passed')`)
+      await db.query(`select record_job_run('live_check', false, 'Failed: Sign-in service answers')`)
+      await expect(db.query(`select record_job_run('something_else', true)`)).rejects.toThrow(/job_runs_job_check/)
+    } finally {
+      await db.exec('reset role')
+    }
+    // An old run falls out of the 7-day window.
+    await db.query(`insert into public.job_runs (job, ok, ran_at) values ('live_check', false, now() - interval '8 days')`)
+    const after = (await as(null, 'select live_last_ok, live_runs_7d, live_ok_7d, live_last_run is not null as ran from system_status()')).rows[0]!
+    expect(after).toEqual({ live_last_ok: false, live_runs_7d: 3, live_ok_7d: 2, ran: true })
+  })
 })
 
 describe('road stretches', () => {

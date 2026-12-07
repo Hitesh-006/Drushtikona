@@ -61,8 +61,9 @@ No custom APIs. The app uses Supabase's client library:
   characters; page a path on this site (not `//…`); 5 a day. Errors: `forbidden`, `invalid_input`, `rate_limit`.
 - RPC `feedback_queue(p_status)`, `answer_feedback(p_feedback, p_status, p_reply)`: moderators. Errors: `forbidden`,
   `invalid_input`, `not_found`.
-- RPC `system_status()`: anyone; public counts and the last photo-cleanup run. `record_job_run(p_job, p_ok, p_detail)`:
-  server key only (used by the nightly job).
+- RPC `system_status()`: anyone; public counts, the last photo-cleanup run, and the hourly live check (`live_last_run`,
+  `live_last_ok`, `live_runs_7d`, `live_ok_7d`). `record_job_run(p_job, p_ok, p_detail)`: server key only; `p_job` is
+  `photo_cleanup` (nightly job) or `live_check` (hourly check).
 - RPC `area_roads(p_kind, p_code)`, `issue_road(p_issue)`: anyone; road stretches from public reports only.
 - RPC `set_my_report_road(p_issue, p_road)`: the reporter, while the report waits for review. `set_issue_road(p_issue,
   p_road)`: moderators, any report, logged. Road: 2–120 characters with a letter or digit, or null to clear.

@@ -138,6 +138,7 @@ test('the status page checks each service from the browser and shows how reports
       server_time: '2026-12-05T12:00:00Z', published_total: 412, published_7d: 23, resolved_30d: 17, pending_now: 4,
       oldest_pending_hours: 30.4, median_review_hours_30d: 0.6,
       cleanup_last_run: '2026-12-05T21:17:00Z', cleanup_last_ok: true, cleanup_last_success: new Date().toISOString(),
+      live_last_run: new Date(Date.now() - 20 * 60_000).toISOString(), live_last_ok: true, live_runs_7d: 168, live_ok_7d: 167,
     },
   })
   await tiles(page)
@@ -152,6 +153,8 @@ test('the status page checks each service from the browser and shows how reports
   await expect(activity.getByText('30 h')).toBeVisible()
   await expect(activity.getByText('under 1 h')).toBeVisible()
   await expect(activity.getByText(/^Last ran .* and worked\.$/)).toBeVisible()
+  await expect(activity.getByText(/^Last check .*: everything passed\.$/)).toBeVisible()
+  await expect(activity.getByText('In the last 7 days, 167 of 168 checks passed.')).toBeVisible()
   await axe(page)
 })
 
@@ -162,6 +165,7 @@ test('services that do not answer are named, and a failed cleanup is shown', asy
       server_time: '2026-12-05T12:00:00Z', published_total: 0, published_7d: 0, resolved_30d: 0, pending_now: 0,
       oldest_pending_hours: null, median_review_hours_30d: null,
       cleanup_last_run: '2026-12-05T21:17:00Z', cleanup_last_ok: false, cleanup_last_success: null,
+      live_last_run: '2026-12-05T09:23:00Z', live_last_ok: false, live_runs_7d: 3, live_ok_7d: 2,
     },
   })
   await tiles(page, false)
@@ -172,4 +176,14 @@ test('services that do not answer are named, and a failed cleanup is shown', asy
   await expect(page.getByRole('listitem').filter({ hasText: 'Map pictures' })).toContainText('Not answering')
   await expect(page.getByRole('listitem').filter({ hasText: 'Reports and maps data' })).toContainText('Working')
   await expect(page.getByText(/and failed\. It has not worked yet\.$/)).toBeVisible()
+  await expect(page.getByText(/^Last check .*: something failed\. No check for more than 3 hours\.$/)).toBeVisible()
+  await expect(page.getByText('In the last 7 days, 2 of 3 checks passed.')).toBeVisible()
+})
+
+test('before the hourly check is set up, the status page says so', async ({ page }) => {
+  await mockSupabase(page)
+  await tiles(page)
+  await page.goto('/status')
+  await expect(page.getByText(/^Not set up yet\. Once it runs/)).toBeVisible()
+  await expect(page.getByText(/checks passed\.$/)).toHaveCount(0)
 })

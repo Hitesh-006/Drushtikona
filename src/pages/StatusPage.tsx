@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { buildTime, fetchSystemStatus, runChecks, SLOW_MS, type CheckState } from '@/features/status/checks'
 import { daysBetween } from '@/features/resolution/api'
 import { currentLanguage } from '@/i18n'
-import { formatDate } from '@/i18n/format'
+import { formatDate, formatDateTime } from '@/i18n/format'
 import { cn } from '@/lib/utils'
 
 const look: Record<CheckState, { icon: LucideIcon; tone: string }> = {
@@ -17,6 +17,8 @@ const look: Record<CheckState, { icon: LucideIcon; tone: string }> = {
 }
 /** The cleanup runs nightly; two missed nights in a row is worth saying out loud. */
 const CLEANUP_LATE_DAYS = 2
+/** The outside check runs hourly; GitHub can delay a scheduled run, so only a gap of 3 hours counts as late. */
+const LIVE_LATE_HOURS = 3
 
 function Figure({ value, label }: { value: string; label: string }) {
   return (
@@ -40,6 +42,7 @@ export function StatusPage() {
   const f = figures.data
   const hours = (n: number | null) => (n === null ? '–' : n < 1 ? t('systemStatus.underHour') : t('systemStatus.hours', { n: Math.round(n) }))
   const cleanupLate = f?.cleanup_last_success ? daysBetween(f.cleanup_last_success) >= CLEANUP_LATE_DAYS : false
+  const liveLate = f?.live_last_run ? Date.now() - new Date(f.live_last_run).getTime() > LIVE_LATE_HOURS * 3_600_000 : false
 
   return (
     <main id="main" className="m-rise mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
@@ -120,11 +123,21 @@ export function StatusPage() {
                     : t('systemStatus.cleanup.failedNever', { date: formatDate(f.cleanup_last_run, lang) })}
               {cleanupLate && f.cleanup_last_ok && ` ${t('systemStatus.cleanup.late')}`}
             </p>
+            <h3 className="mt-5 font-medium">{t('systemStatus.live.title')}</h3>
+            <p className={cn('text-sm', f.live_last_ok === false || liveLate ? 'text-red-800 dark:text-red-300' : 'text-muted-foreground')}>
+              {f.live_last_run === null
+                ? t('systemStatus.live.never')
+                : t(f.live_last_ok ? 'systemStatus.live.ok' : 'systemStatus.live.failed', { time: formatDateTime(f.live_last_run, lang) })}
+              {liveLate && ` ${t('systemStatus.live.late', { n: LIVE_LATE_HOURS })}`}
+            </p>
+            {f.live_runs_7d > 0 && (
+              <p className="text-sm text-muted-foreground">{t('systemStatus.live.week', { ok: f.live_ok_7d, runs: f.live_runs_7d })}</p>
+            )}
           </>
         )}
       </section>
 
-      <p className="mt-6 max-w-[70ch] text-sm text-muted-foreground">{t('systemStatus.noHistory')}</p>
+      <p className="mt-6 max-w-[70ch] text-sm text-muted-foreground">{t('systemStatus.reportProblem')}</p>
     </main>
   )
 }

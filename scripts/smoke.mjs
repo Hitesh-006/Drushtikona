@@ -4,6 +4,10 @@
 //
 //   npm run smoke            (reads VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY from .env.local)
 //
+// The hourly GitHub workflow (.github/workflows/smoke.yml) runs it too. When SUPABASE_SERVICE_ROLE_KEY is also set
+// (only there, as a repository secret), the result is recorded so the status page can show an uptime history.
+// The checks themselves always use the public key.
+//
 // The browser tests use a fake back end; this is the check that the real one is locked down and has its data.
 import { createClient } from '@supabase/supabase-js'
 
@@ -146,6 +150,18 @@ export async function smoke(supabase, { url, key, fetcher = fetch }) {
   return results
 }
 
+/** One short line for the status history: which checks failed, never any data. */
+export function summary(results) {
+  const failed = results.filter((r) => !r.ok).map((r) => r.name)
+  return (failed.length ? `Failed: ${failed.join('; ')}` : `All ${results.length} checks passed`).slice(0, 300)
+}
+
+/** Records the run with the server key. A failure to record is reported but does not change the result. */
+export async function recordRun(admin, results) {
+  const { error } = await admin.rpc('record_job_run', { p_job: 'live_check', p_ok: results.every((r) => r.ok), p_detail: summary(results) })
+  return error ? error.message : null
+}
+
 if (process.argv[1]?.endsWith('smoke.mjs')) {
   const url = process.env.VITE_SUPABASE_URL
   const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -158,5 +174,11 @@ if (process.argv[1]?.endsWith('smoke.mjs')) {
   for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? `: ${r.detail}` : ''}`)
   const failed = results.filter((r) => !r.ok).length
   console.log(failed ? `\n${failed} check(s) failed.` : '\nAll checks passed.')
+  const serverKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (serverKey) {
+    const admin = createClient(url, serverKey, { auth: { persistSession: false, autoRefreshToken: false } })
+    const problem = await recordRun(admin, results)
+    console.log(problem ? `Could not record this run: ${problem}` : 'Recorded for the status page.')
+  }
   process.exit(failed ? 1 : 0)
 }

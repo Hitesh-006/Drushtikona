@@ -199,6 +199,15 @@
 - [x] 17 browser tests scan every page in dark mode, signed out and signed in, with the same accessibility rules as light mode
 - [ ] Checked by you
 
+## Before deployment: hourly live check and key guard (awaiting live verification)
+
+- [x] `.github/workflows/smoke.yml` runs `npm run smoke`'s checks every hour from GitHub, with the public key only
+- [x] With the server key as a repository secret, each run is recorded; /status shows the last check and how many of the last 7 days' checks passed
+- [x] The hourly request also keeps a free Supabase project from pausing for inactivity
+- [x] `npm run check` (and so CI) fails if any `.env` file other than `.env.example` is tracked by git
+- [x] 1 database test (1 deliberate break caught), 3 unit tests, 3 browser tests; all 8 languages
+- [ ] Migration applied, secrets added, "Run workflow" passes, /status shows the run
+
 ## Phase 12
 
 Not started.
@@ -216,4 +225,4 @@ Not started.
 - The landmark note is not shown publicly; only the reporter and moderators see it.
 - Locality is free text at registration; a verified place is chosen on the map page.
 - Browser tests mock Supabase and Geoapify. `npm run smoke` checks the real hosted project (read-only, public key); sign-in, email and uploads are still checked by hand.
-- The status page shows checks from the visitor's browser at that moment; there is no uptime history or outside monitor yet.
+- The hourly outside check runs on GitHub's schedule, which can start runs late and stops scheduled runs after 60 days with no commits to the repository (re-enable it from the Actions tab). It checks that the services answer and stay locked down, not every page.

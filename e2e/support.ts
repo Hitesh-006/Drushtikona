@@ -296,6 +296,7 @@ export async function mockSupabase(page: Page, options: Options = {}) {
         return json([options.systemStatus ?? {
           server_time: '2026-12-05T12:00:00Z', published_total: 0, published_7d: 0, resolved_30d: 0, pending_now: 0,
           oldest_pending_hours: null, median_review_hours_30d: null, cleanup_last_run: null, cleanup_last_ok: null, cleanup_last_success: null,
+          live_last_run: null, live_last_ok: null, live_runs_7d: 0, live_ok_7d: 0,
         }])
       case '/auth/v1/health':
         if (options.servicesDown?.includes('auth')) return route.abort('connectionrefused')

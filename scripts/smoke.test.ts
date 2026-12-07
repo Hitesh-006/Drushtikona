@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { makeAdmin } from './make-admin.mjs'
-import { CLOSED_TABLES, keyKind, REFUSED_CALLS, smoke } from './smoke.mjs'
+import { CLOSED_TABLES, keyKind, recordRun, REFUSED_CALLS, smoke, summary } from './smoke.mjs'
 
 const jwt = (role: string) => `x.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.y`
 
@@ -78,5 +78,24 @@ describe('make-admin script', () => {
     const fine = { rpc: vi.fn(async () => ({ data: 'u1', error: null })) }
     expect((await makeAdmin(fine, 'a@b.in')).ok).toBe(true)
     expect(fine.rpc).toHaveBeenCalledWith('bootstrap_admin', { p_email: 'a@b.in' })
+  })
+})
+
+describe('recording the hourly check', () => {
+  const passed = [{ name: 'A', ok: true, detail: '' }, { name: 'B', ok: true, detail: 'x' }]
+  const failed = [{ name: 'A', ok: true, detail: '' }, { name: 'Sign-in service answers', ok: false, detail: 'HTTP 503' }]
+
+  it('records a pass or the names of the failed checks, never their details', async () => {
+    const rpc = vi.fn(async () => ({ data: null, error: null }))
+    expect(await recordRun({ rpc }, passed)).toBeNull()
+    expect(rpc).toHaveBeenLastCalledWith('record_job_run', { p_job: 'live_check', p_ok: true, p_detail: 'All 2 checks passed' })
+    await recordRun({ rpc }, failed)
+    expect(rpc).toHaveBeenLastCalledWith('record_job_run', { p_job: 'live_check', p_ok: false, p_detail: 'Failed: Sign-in service answers' })
+  })
+
+  it('keeps the line within 300 characters and reports a failure to record', async () => {
+    const many = Array.from({ length: 40 }, (_, i) => ({ name: `Check number ${i} with a long name`, ok: false, detail: '' }))
+    expect(summary(many)).toHaveLength(300)
+    expect(await recordRun({ rpc: async () => ({ data: null, error: { message: 'permission denied' } }) }, passed)).toBe('permission denied')
   })
 })

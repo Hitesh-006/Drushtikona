@@ -52,7 +52,7 @@ caller's rights, so Row Level Security still hides pending and rejected issues. 
   the API roles. `issue_events` gains kinds `complaint_filed` and `complaint_updated`, a `detail` column (what the
   authority did) and `complaint_id` (removing a complaint removes its history entries).
 - `feedback` (sender, kind, message, optional page path / channel / issue, status new / planned / done / declined,
-  moderator reply) and `job_runs` (background job, ok, detail, time; 90 days kept). Both closed to the API roles.
+  moderator reply) and `job_runs` (background job `photo_cleanup` or `live_check`, ok, detail, time; 90 days kept). Both closed to the API roles.
   `notifications` gains `feedback_id` and the kind `feedback_answered`.
 - `issues.road_name` (the road a report is on, 2–120 characters) and `issues.road_key` (generated: the name
   normalised so spellings of one road match). Road stretches are computed on request, not stored.

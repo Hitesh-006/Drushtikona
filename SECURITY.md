@@ -58,7 +58,10 @@
 - Feedback is private to the sender and moderators; it goes through `submit_feedback` (sign-in, format, 5 a day) and
   is read only through `my_feedback` / `feedback_queue`. Page links in feedback are limited to paths on this site,
   so a moderator never gets a link to another website. Job runs are recorded only with the server key; the status
-  page shows counts, never personal data. Status checks run in the visitor's browser with the public key only.
+  page shows counts, never personal data. Status checks run in the visitor's browser with the public key only. The hourly GitHub check also uses
+  the public key for every check; the server key (a repository secret) is used only to record pass/fail and the
+  names of failed checks.
+- Keys in git: `npm run check` and CI fail if any `.env` file other than `.env.example` is tracked.
 - Complaints: Drushtikona never contacts an authority. Complaint records are written only through
   `record_complaint` / `update_complaint` / `remove_complaint`, which check sign-in, ownership, issue status, input
   format and a daily limit in the database. The person who filed is never exposed (only "a resident", "the reporter"

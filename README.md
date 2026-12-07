@@ -185,6 +185,23 @@ It checks that the website key is the publishable one, sign-in and the database 
 visitors see only photos of public reports, actions that need an account, a moderator or the server key are refused, and wards,
 districts and complaint channels are loaded. Run it after every `db push` and before sharing the site.
 
+### Hourly live check
+
+`.github/workflows/smoke.yml` runs the same checks every hour from GitHub and, if you allow it, records each
+result so /status shows an uptime history. Add repository secrets (GitHub > Settings > Secrets and variables >
+Actions): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (the public key from `.env.local`) and, to record results,
+`SUPABASE_SERVICE_ROLE_KEY` (the same secret the nightly cleanup uses). Without the first two the job does nothing.
+Start it once by hand (Actions > Hourly live check > Run workflow). GitHub turns off scheduled workflows after
+60 days without commits; re-enable it from the Actions tab if that happens. The hourly request also stops a free
+Supabase project from pausing after a week without visitors.
+
+### Keys never go in git
+
+`.env.local` holds your keys and stays on your computer; `.gitignore` excludes it. `npm run check` (and CI) fails if
+any `.env` file other than `.env.example` is tracked. If that happens: `git rm --cached .env.local`, commit and push
+(the file stays on your computer). Share keys privately, never through GitHub, and never create files on the GitHub
+website.
+
 ## Deployment
 
 Planned for Phase 12.
