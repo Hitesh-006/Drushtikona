@@ -185,12 +185,19 @@
 - [x] 4 database tests, 10 deliberate-break checks caught; 2 unit tests; 6 browser tests with an accessibility scan; all 8 languages
 - [x] Migration applied to the hosted project; checked by you
 
-## Maintenance tools (awaiting live verification)
+## Maintenance tools (complete)
 
 - [x] `node scripts/make-admin.mjs you@example.com` makes the first admin with the server key (no SQL); service role only, logged, harmless to repeat
 - [x] `npm run smoke` checks the real hosted project read-only: publishable key in use, services answer, 22 private tables closed to visitors, and every photo a visitor can see belongs to a public report, 10 protected actions refused, boundaries and channels loaded
 - [x] 1 database test, 2 deliberate-break checks caught; 6 unit tests
-- [ ] Migration applied; both scripts run by you against the hosted project
+- [x] Migration applied; `npm run smoke` passes against the hosted project
+
+## Dark mode (awaiting live verification)
+
+- [x] Light / dark switch in the header, remembered on this device (added by Arun Kumar)
+- [x] Status colours, notices, chips, health scores and the WhatsApp button have dark versions, so text stays readable
+- [x] 17 browser tests scan every page in dark mode, signed out and signed in, with the same accessibility rules as light mode
+- [ ] Checked by you
 
 ## Phase 12
 
@@ -210,4 +217,3 @@ Not started.
 - Locality is free text at registration; a verified place is chosen on the map page.
 - Browser tests mock Supabase and Geoapify. `npm run smoke` checks the real hosted project (read-only, public key); sign-in, email and uploads are still checked by hand.
 - The status page shows checks from the visitor's browser at that moment; there is no uptime history or outside monitor yet.
-- Dark mode is not styled.

@@ -72,7 +72,7 @@ export function FeedbackPage() {
               </label>
             ))}
           </div>
-          {problem === 'kind' && <p id="kind-error" className="mt-2 text-sm text-red-800">{t('feedback.chooseKind')}</p>}
+          {problem === 'kind' && <p id="kind-error" className="mt-2 text-sm text-red-800 dark:text-red-300">{t('feedback.chooseKind')}</p>}
         </fieldset>
 
         {prefill.page && (
@@ -92,7 +92,7 @@ export function FeedbackPage() {
             aria-invalid={problem === 'body'}
             aria-describedby="feedback-hint"
           />
-          <p id="feedback-hint" className={cn('text-xs', problem === 'body' ? 'text-red-800' : 'text-muted-foreground')}>
+          <p id="feedback-hint" className={cn('text-xs', problem === 'body' ? 'text-red-800 dark:text-red-300' : 'text-muted-foreground')}>
             {t('feedback.bodyHint')}
           </p>
         </div>

@@ -332,7 +332,7 @@ export function IssuePage() {
               aria-invalid={bodyError}
               aria-describedby="comment-hint"
             />
-            <p id="comment-hint" className={cn('text-xs', bodyError ? 'text-red-800' : 'text-muted-foreground')}>
+            <p id="comment-hint" className={cn('text-xs', bodyError ? 'text-red-800 dark:text-red-300' : 'text-muted-foreground')}>
               {bodyError ? t('issue.commentLength') : t('issue.commentHint')}
             </p>
             {post.isError && <Notice tone="error">{t(errorKey(post.error))}</Notice>}

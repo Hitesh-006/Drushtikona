@@ -68,7 +68,7 @@ function Item({ f, onDone }: { f: FeedbackQueueItem; onDone: () => void }) {
           aria-invalid={tooShort}
           aria-describedby={`${id}-hint`}
         />
-        <p id={`${id}-hint`} className={cn('text-xs', tooShort ? 'text-red-800' : 'text-muted-foreground')}>{t('feedback.inbox.replyHint')}</p>
+        <p id={`${id}-hint`} className={cn('text-xs', tooShort ? 'text-red-800 dark:text-red-300' : 'text-muted-foreground')}>{t('feedback.inbox.replyHint')}</p>
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
         {(['planned', 'done', 'declined'] as const).map((s) => (

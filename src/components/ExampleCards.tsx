@@ -18,9 +18,9 @@ const samples: Sample[] = [
 ]
 
 const statusTone = {
-  APPROVED: 'bg-amber-100 text-amber-900',
-  IN_PROGRESS: 'bg-sky-100 text-sky-900',
-  RESOLVED: 'bg-emerald-100 text-emerald-900',
+  APPROVED: 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200',
+  IN_PROGRESS: 'bg-sky-100 dark:bg-sky-950 text-sky-900 dark:text-sky-200',
+  RESOLVED: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200',
 } as const
 
 /** Three overlapping sample report cards. Built from real labels and colours, clearly marked as an example. */

@@ -20,18 +20,18 @@ import type { TimelineEvent, TimelineKind } from '@/lib/database.types'
 import { cn } from '@/lib/utils'
 
 const look: Record<TimelineKind, { icon: LucideIcon; tone: string }> = {
-  reported: { icon: CircleDot, tone: 'bg-zinc-100 text-zinc-700' },
-  approved: { icon: ShieldCheck, tone: 'bg-blue-100 text-blue-800' },
-  recurrence_of: { icon: RotateCcw, tone: 'bg-red-100 text-red-800' },
-  recurred: { icon: RotateCcw, tone: 'bg-red-100 text-red-800' },
-  in_progress: { icon: Hammer, tone: 'bg-sky-100 text-sky-800' },
-  escalated: { icon: Megaphone, tone: 'bg-amber-100 text-amber-900' },
+  reported: { icon: CircleDot, tone: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300' },
+  approved: { icon: ShieldCheck, tone: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300' },
+  recurrence_of: { icon: RotateCcw, tone: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300' },
+  recurred: { icon: RotateCcw, tone: 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300' },
+  in_progress: { icon: Hammer, tone: 'bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300' },
+  escalated: { icon: Megaphone, tone: 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200' },
   resolution_claimed: { icon: Wrench, tone: 'bg-violet-100 text-violet-800' },
-  resolution_confirmed: { icon: CheckCircle2, tone: 'bg-emerald-100 text-emerald-800' },
-  resolution_disputed: { icon: Undo2, tone: 'bg-orange-100 text-orange-900' },
-  resolution_removed: { icon: ShieldX, tone: 'bg-zinc-200 text-zinc-800' },
-  complaint_filed: { icon: Send, tone: 'bg-amber-100 text-amber-900' },
-  complaint_updated: { icon: MessageSquareReply, tone: 'bg-amber-100 text-amber-900' },
+  resolution_confirmed: { icon: CheckCircle2, tone: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' },
+  resolution_disputed: { icon: Undo2, tone: 'bg-orange-100 dark:bg-orange-950 text-orange-900 dark:text-orange-200' },
+  resolution_removed: { icon: ShieldX, tone: 'bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200' },
+  complaint_filed: { icon: Send, tone: 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200' },
+  complaint_updated: { icon: MessageSquareReply, tone: 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200' },
 }
 
 type Props = { events: TimelineEvent[]; photos: Record<string, string> | undefined; title: string }

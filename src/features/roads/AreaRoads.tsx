@@ -23,7 +23,7 @@ function Stretch({ s }: { s: RoadStretch }) {
           <span className="block text-sm text-muted-foreground">
             {t('roads.stretch', { n: s.reports, m: s.span_m, open: s.open_now, fixed: s.fixed })}
           </span>
-          <span className={cn('block text-sm', s.repairs_failed > 0 ? 'font-medium text-red-800' : 'text-muted-foreground')}>
+          <span className={cn('block text-sm', s.repairs_failed > 0 ? 'font-medium text-red-800 dark:text-red-300' : 'text-muted-foreground')}>
             {s.repairs_failed > 0 ? t('roads.failed', { n: s.repairs_failed }) : t('roads.noneFailed')}
           </span>
         </summary>

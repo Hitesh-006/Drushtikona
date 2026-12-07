@@ -5,13 +5,13 @@ import type { IssueCategory, IssueStatus } from '@/lib/database.types'
 import { cn } from '@/lib/utils'
 
 const tones: Record<IssueStatus, string> = {
-  PENDING_REVIEW: 'bg-amber-100 text-amber-900',
-  APPROVED: 'bg-blue-100 text-blue-900',
-  REJECTED: 'bg-zinc-200 text-zinc-800',
-  IN_PROGRESS: 'bg-sky-100 text-sky-900',
+  PENDING_REVIEW: 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200',
+  APPROVED: 'bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-200',
+  REJECTED: 'bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200',
+  IN_PROGRESS: 'bg-sky-100 dark:bg-sky-950 text-sky-900 dark:text-sky-200',
   RESOLUTION_PENDING_VERIFICATION: 'bg-violet-100 text-violet-900',
-  RESOLVED: 'bg-emerald-100 text-emerald-900',
-  RECURRING: 'bg-red-100 text-red-900',
+  RESOLVED: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200',
+  RECURRING: 'bg-red-100 dark:bg-red-950 text-red-900 dark:text-red-200',
 }
 
 /** The status as a small coloured label. The words carry the meaning; the colour only helps scanning. */

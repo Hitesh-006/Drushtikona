@@ -60,7 +60,7 @@ export function ReportActions({ report }: { report: MyIssue }) {
         </div>
       )}
       {mode === 'withdraw' && (
-        <div className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-950">
+        <div className="space-y-2 rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/50 p-3 text-sm text-red-950 dark:text-red-100">
           <p>{t('myReports.actions.withdrawConfirm')}</p>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="destructive" disabled={withdraw.isPending} onClick={() => withdraw.mutate()}>
@@ -96,7 +96,7 @@ export function ReportActions({ report }: { report: MyIssue }) {
               ))}
             </select>
           </div>
-          {invalid && <p role="alert" className="text-sm text-red-800">{t('myReports.actions.invalid')}</p>}
+          {invalid && <p role="alert" className="text-sm text-red-800 dark:text-red-300">{t('myReports.actions.invalid')}</p>}
           {errorKind && <Notice tone="error">{t(`myReports.actions.errors.${errorKind}`)}</Notice>}
           <div className="flex flex-wrap gap-2">
             <Button size="sm" type="submit" disabled={save.isPending}>

@@ -27,10 +27,10 @@ import { channelHref, complaintMessage, daysWaiting, displayNumber } from './mes
 const field = 'h-9 w-full rounded-md border border-input bg-background px-3'
 const kindIcon: Record<ChannelKind, LucideIcon> = { whatsapp: MessageCircle, phone: Phone, web: Globe, email: Mail }
 const statusTone: Record<Complaint['status'], string> = {
-  filed: 'bg-zinc-100 text-zinc-800',
-  acknowledged: 'bg-sky-100 text-sky-900',
-  authority_closed: 'bg-emerald-100 text-emerald-900',
-  rejected: 'bg-red-100 text-red-900',
+  filed: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200',
+  acknowledged: 'bg-sky-100 dark:bg-sky-950 text-sky-900 dark:text-sky-200',
+  authority_closed: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200',
+  rejected: 'bg-red-100 dark:bg-red-950 text-red-900 dark:text-red-200',
 }
 /** After two weeks without an answer, the wait is shown as a warning. */
 const LONG_WAIT_DAYS = 14
@@ -110,12 +110,12 @@ function ComplaintItem({ c, issueOpen, onChanged }: { c: Complaint; issueOpen: b
         </span>
       </div>
       {waiting !== null && issueOpen && (
-        <p className={cn('mt-2 text-sm', waiting >= LONG_WAIT_DAYS ? 'font-medium text-amber-900' : 'text-muted-foreground')}>
+        <p className={cn('mt-2 text-sm', waiting >= LONG_WAIT_DAYS ? 'font-medium text-amber-900 dark:text-amber-200' : 'text-muted-foreground')}>
           {waiting === 0 ? t('complaints.waitingToday') : t('complaints.waiting', { n: waiting })}
         </p>
       )}
       {c.status === 'authority_closed' && issueOpen && (
-        <p className="mt-2 rounded-lg bg-amber-50 p-2 text-sm text-amber-950">
+        <p className="mt-2 rounded-lg bg-amber-50 dark:bg-amber-950/50 p-2 text-sm text-amber-950 dark:text-amber-100">
           {c.reference ? t('complaints.closedButOpen', { reference: c.reference }) : t('complaints.closedButOpenNoRef')}
         </p>
       )}
@@ -218,7 +218,7 @@ function RecordForm({ issueId, channels, onSaved }: { issueId: string; channels:
             aria-invalid={problem === 'authority'}
             aria-describedby={`${ids}-office-hint`}
           />
-          <p id={`${ids}-office-hint`} className={cn('text-xs', problem === 'authority' ? 'text-red-800' : 'text-muted-foreground')}>
+          <p id={`${ids}-office-hint`} className={cn('text-xs', problem === 'authority' ? 'text-red-800 dark:text-red-300' : 'text-muted-foreground')}>
             {t('complaints.officeHint')}
           </p>
         </div>
@@ -237,7 +237,7 @@ function RecordForm({ issueId, channels, onSaved }: { issueId: string; channels:
             aria-invalid={problem === 'reference'}
             aria-describedby={`${ids}-ref-hint`}
           />
-          <p id={`${ids}-ref-hint`} className={cn('text-xs', problem === 'reference' ? 'text-red-800' : 'text-muted-foreground')}>
+          <p id={`${ids}-ref-hint`} className={cn('text-xs', problem === 'reference' ? 'text-red-800 dark:text-red-300' : 'text-muted-foreground')}>
             {t('complaints.referenceHint')}
           </p>
         </div>
@@ -252,7 +252,7 @@ function RecordForm({ issueId, channels, onSaved }: { issueId: string; channels:
             onChange={(e) => setFiledOn(e.target.value)}
             aria-invalid={problem === 'date'}
           />
-          {problem === 'date' && <p className="text-xs text-red-800">{t('complaints.dateHint')}</p>}
+          {problem === 'date' && <p className="text-xs text-red-800 dark:text-red-300">{t('complaints.dateHint')}</p>}
         </div>
       </div>
       {save.isError && <Notice tone="error">{t(errorKey(save.error))}</Notice>}

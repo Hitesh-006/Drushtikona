@@ -6,8 +6,8 @@ export function Notice({ tone, children }: { tone: 'error' | 'success'; children
       role={tone === 'error' ? 'alert' : 'status'}
       className={`rounded-md border p-3 text-sm ${
         tone === 'error'
-          ? 'border-red-200 bg-red-50 text-red-900'
-          : 'border-green-200 bg-green-50 text-green-900'
+          ? 'border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/50 text-red-900 dark:text-red-200'
+          : 'border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-950/50 text-green-900 dark:text-green-200'
       }`}
     >
       {children}

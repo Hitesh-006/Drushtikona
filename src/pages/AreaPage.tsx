@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils'
 function Figure({ value, label, warn = false }: { value: number; label: string; warn?: boolean }) {
   return (
     <div className="rounded-xl border bg-background p-3">
-      <p className={cn('text-3xl font-bold tabular-nums', warn && value > 0 ? 'text-red-800' : '')}>{value}</p>
+      <p className={cn('text-3xl font-bold tabular-nums', warn && value > 0 ? 'text-red-800 dark:text-red-300' : '')}>{value}</p>
       <p className="text-sm text-muted-foreground">{label}</p>
     </div>
   )

@@ -10,9 +10,9 @@ import { formatDate } from '@/i18n/format'
 import { cn } from '@/lib/utils'
 
 const look: Record<CheckState, { icon: LucideIcon; tone: string }> = {
-  ok: { icon: CheckCircle2, tone: 'text-emerald-800' },
-  slow: { icon: Clock3, tone: 'text-amber-800' },
-  down: { icon: XCircle, tone: 'text-red-800' },
+  ok: { icon: CheckCircle2, tone: 'text-emerald-800 dark:text-emerald-300' },
+  slow: { icon: Clock3, tone: 'text-amber-800 dark:text-amber-300' },
+  down: { icon: XCircle, tone: 'text-red-800 dark:text-red-300' },
   off: { icon: CircleSlash, tone: 'text-muted-foreground' },
 }
 /** The cleanup runs nightly; two missed nights in a row is worth saying out loud. */
@@ -65,14 +65,14 @@ export function StatusPage() {
         </p>
         <ul className="mt-4 divide-y">
           <li className="flex items-start gap-3 py-3">
-            <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-emerald-800" />
+            <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-emerald-800 dark:text-emerald-300" />
             <div className="min-w-0 flex-1">
               <p className="font-medium">{t('systemStatus.checks.website.name')}</p>
               <p className="text-sm text-muted-foreground">
                 {built ? t('systemStatus.checks.website.built', { date: formatDate(built, lang) }) : t('systemStatus.checks.website.ok')}
               </p>
             </div>
-            <span className="text-sm text-emerald-800">{t('systemStatus.states.ok')}</span>
+            <span className="text-sm text-emerald-800 dark:text-emerald-300">{t('systemStatus.states.ok')}</span>
           </li>
           {results.map((r) => {
             const { icon: Icon, tone } = look[r.state]
@@ -110,7 +110,7 @@ export function StatusPage() {
               <Figure value={String(f.published_total)} label={t('systemStatus.figures.publishedTotal')} />
             </div>
             <h3 className="mt-5 font-medium">{t('systemStatus.cleanup.title')}</h3>
-            <p className={cn('text-sm', f.cleanup_last_ok === false || cleanupLate ? 'text-red-800' : 'text-muted-foreground')}>
+            <p className={cn('text-sm', f.cleanup_last_ok === false || cleanupLate ? 'text-red-800 dark:text-red-300' : 'text-muted-foreground')}>
               {f.cleanup_last_run === null
                 ? t('systemStatus.cleanup.never')
                 : f.cleanup_last_ok

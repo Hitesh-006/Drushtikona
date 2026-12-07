@@ -49,20 +49,20 @@ function Summary({ issue, events }: { issue: IssueDetail; events: TimelineEvent[
   return (
     <div className="flex flex-wrap gap-2">
       {open ? (
-        <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm', days >= OVERDUE_DAYS ? 'bg-red-100 text-red-900' : 'bg-secondary')}>
+        <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm', days >= OVERDUE_DAYS ? 'bg-red-100 dark:bg-red-950 text-red-900 dark:text-red-200' : 'bg-secondary')}>
           <Clock aria-hidden className="size-4" />
           {days >= OVERDUE_DAYS ? t('resolution.overdue', { n: days }) : t('resolution.openFor', { n: days })}
         </span>
       ) : (
         resolved && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-sm text-emerald-900">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950 px-3 py-1 text-sm text-emerald-900 dark:text-emerald-200">
             <CheckCircle2 aria-hidden className="size-4" />
             {t('resolution.resolvedOn', { date: formatDate(resolved.created_at, lang), n: daysBetween(opened, new Date(resolved.created_at)) })}
           </span>
         )
       )}
       {recurrences > 0 && (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1 text-sm text-red-900">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 dark:bg-red-950 px-3 py-1 text-sm text-red-900 dark:text-red-200">
           <RotateCcw aria-hidden className="size-4" />
           {t('resolution.cameBack', { n: recurrences })}
         </span>
@@ -182,11 +182,11 @@ function ClaimForm({ issue, onChanged }: { issue: IssueDetail; onChanged: () => 
       <h3 id={`${id}-t`} className="font-semibold">{t('resolution.claimTitle')}</h3>
       <p className="text-sm text-muted-foreground">{t('resolution.claimIntro')}</p>
       <PhotoPicker photos={photos} onChange={setPhotos} label={t('resolution.photosLabel', { max: MAX_PHOTOS })} />
-      {problem === 'photo' && <p className="text-sm text-red-800" role="alert">{t('resolution.photoRequired')}</p>}
+      {problem === 'photo' && <p className="text-sm text-red-800 dark:text-red-300" role="alert">{t('resolution.photoRequired')}</p>}
       <div>
         <label htmlFor={`${id}-note`} className="text-sm font-medium">{t('resolution.claimNote')}</label>
         <textarea id={`${id}-note`} className={cn(field, 'min-h-20')} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} aria-invalid={problem === 'note'} />
-        {problem === 'note' && <p className="text-sm text-red-800" role="alert">{t('resolution.noteLength')}</p>}
+        {problem === 'note' && <p className="text-sm text-red-800 dark:text-red-300" role="alert">{t('resolution.noteLength')}</p>}
       </div>
       <ErrorNotice error={send.error} />
       <div className="flex flex-wrap gap-2">
@@ -262,7 +262,7 @@ function ModeratorTools({ issue, pending, onChanged }: { issue: IssueDetail; pen
           </label>
           <textarea id={`${id}-note`} className={cn(field, 'min-h-16')} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} aria-invalid={invalid} />
           <p className="text-xs text-muted-foreground">{mode === 'decide' ? t('resolution.mod.reasonHint') : t('resolution.mod.noteHint')}</p>
-          {invalid && <p className="text-sm text-red-800" role="alert">{t('resolution.mod.invalid')}</p>}
+          {invalid && <p className="text-sm text-red-800 dark:text-red-300" role="alert">{t('resolution.mod.invalid')}</p>}
           <div className="flex flex-wrap gap-2">
             {mode === 'progress' && (
               <Button size="sm" disabled={busy} onClick={() => (noteOk(false) ? progress.mutate() : setInvalid(true))}>{t('resolution.mod.progressSave')}</Button>

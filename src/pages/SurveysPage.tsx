@@ -73,7 +73,7 @@ function AnswerForm({ survey, onDone }: { survey: Survey; onDone: () => void }) 
           )}
         </fieldset>
       ))}
-      {missing && <p role="alert" className="text-sm text-red-800">{t('surveys.answerAll')}</p>}
+      {missing && <p role="alert" className="text-sm text-red-800 dark:text-red-300">{t('surveys.answerAll')}</p>}
       <ErrorNotice error={send.error} />
       <p className="text-xs text-muted-foreground">{t('surveys.privacy', { min: MIN_RESPONSES })}</p>
       <Button type="submit" disabled={send.isPending}>{send.isPending ? t('surveys.sending') : t('surveys.send')}</Button>
@@ -148,13 +148,13 @@ function SurveyCard({ survey, isModerator }: { survey: Survey; isModerator: bool
               : t('surveys.closedOn', { area: survey.area_label, date: formatDate(survey.closes_at, lang) })}
           </p>
         </div>
-        <span className={cn('rounded-full px-3 py-1 text-xs font-medium', survey.is_open ? 'bg-emerald-100 text-emerald-900' : 'bg-secondary')}>
+        <span className={cn('rounded-full px-3 py-1 text-xs font-medium', survey.is_open ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200' : 'bg-secondary')}>
           {survey.is_open ? t('surveys.open') : t('surveys.closed')}
         </span>
       </div>
       {survey.description && <p className="mt-2 max-w-[70ch] whitespace-pre-line">{survey.description}</p>}
       <p className="mt-2 text-sm text-muted-foreground">{t('surveys.responses', { n: survey.response_count })}</p>
-      {survey.answered && <p className="mt-2 text-sm font-medium text-emerald-800">{t('surveys.thanks')}</p>}
+      {survey.answered && <p className="mt-2 text-sm font-medium text-emerald-800 dark:text-emerald-300">{t('surveys.thanks')}</p>}
       {canAnswer && <AnswerForm survey={survey} onDone={refresh} />}
       {!canAnswer && showResults && <Results survey={survey} />}
       {isModerator && survey.is_open && (
@@ -219,7 +219,7 @@ function CreateSurvey({ home }: { home: { lat: number; lng: number; label: strin
       </div>
     )
   }
-  const err = (key: string, text: string) => bad(key) && <p role="alert" className="text-sm text-red-800">{text}</p>
+  const err = (key: string, text: string) => bad(key) && <p role="alert" className="text-sm text-red-800 dark:text-red-300">{text}</p>
   return (
     <form onSubmit={submit} noValidate className="space-y-4 rounded-2xl border-2 border-dashed bg-card p-5" aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`} className="text-lg font-semibold">{t('surveys.create.title')}</h2>

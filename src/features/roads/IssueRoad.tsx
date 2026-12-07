@@ -43,7 +43,7 @@ export function IssueRoad({ issueId, signedIn }: { issueId: string; signedIn: bo
             <p className="text-muted-foreground">
               {t('roads.stretch', { n: r.reports, m: r.span_m, open: r.open_now, fixed: r.fixed })}{' '}
               {r.repairs_failed > 0 && (
-                <span className="font-medium text-red-800">{t('roads.failed', { n: r.repairs_failed })}</span>
+                <span className="font-medium text-red-800 dark:text-red-300">{t('roads.failed', { n: r.repairs_failed })}</span>
               )}
             </p>
           ) : (
@@ -90,7 +90,7 @@ export function IssueRoad({ issueId, signedIn }: { issueId: string; signedIn: bo
           </div>
           <Button size="sm" type="submit" disabled={save.isPending}>{t('roads.save')}</Button>
           <Button size="sm" type="button" variant="ghost" onClick={() => setEditing(false)}>{t('common.cancel')}</Button>
-          <p id={`${id}-hint`} className={cn('w-full text-xs', bad ? 'text-red-800' : 'text-muted-foreground')}>{t('roads.nameHint')}</p>
+          <p id={`${id}-hint`} className={cn('w-full text-xs', bad ? 'text-red-800 dark:text-red-300' : 'text-muted-foreground')}>{t('roads.nameHint')}</p>
           {save.isError && <div className="w-full"><Notice tone="error">{t('roads.saveError')}</Notice></div>}
         </form>
       )}

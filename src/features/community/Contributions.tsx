@@ -9,7 +9,7 @@ export function Contributions() {
   const { t } = useTranslation()
   const data = useQuery({ queryKey: ['contributions'], queryFn: fetchContributions })
   if (data.isPending) return <p role="status">{t('common.loading')}</p>
-  if (data.isError) return <p className="text-sm text-red-800">{t('contributions.loadError')}</p>
+  if (data.isError) return <p className="text-sm text-red-800 dark:text-red-300">{t('contributions.loadError')}</p>
   const c = data.data
   return (
     <section aria-labelledby="contrib-title" className="space-y-3">

@@ -4,10 +4,10 @@ import type { FeedbackKind, FeedbackStatus } from '@/lib/database.types'
 export const FEEDBACK_KINDS: FeedbackKind[] = ['bug', 'idea', 'wrong_channel', 'wrong_place', 'city_request', 'other']
 /** Status chip colours, shared by the sender's list and the moderators' inbox. */
 export const feedbackTone: Record<FeedbackStatus, string> = {
-  new: 'bg-zinc-100 text-zinc-800',
-  planned: 'bg-sky-100 text-sky-900',
-  done: 'bg-emerald-100 text-emerald-900',
-  declined: 'bg-zinc-200 text-zinc-800',
+  new: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200',
+  planned: 'bg-sky-100 dark:bg-sky-950 text-sky-900 dark:text-sky-200',
+  done: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200',
+  declined: 'bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200',
 }
 
 export const FEEDBACK_STATUSES: FeedbackStatus[] = ['new', 'planned', 'done', 'declined']

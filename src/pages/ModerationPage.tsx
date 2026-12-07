@@ -117,7 +117,7 @@ function ReviewCard({ item, photos, onDone }: { item: QueueItem; photos: Record<
         <section aria-label={t('moderation.duplicatesTitle')} className="rounded-xl border bg-background p-3">
           <h3 className="text-sm font-semibold">{t('moderation.duplicatesTitle')}</h3>
           {duplicates.isPending && <p className="mt-1 text-sm" role="status">{t('common.loading')}</p>}
-          {duplicates.isError && <p className="mt-1 text-sm text-red-800">{t('moderation.duplicatesError')}</p>}
+          {duplicates.isError && <p className="mt-1 text-sm text-red-800 dark:text-red-300">{t('moderation.duplicatesError')}</p>}
           {duplicates.data?.length === 0 && <p className="mt-1 text-sm text-muted-foreground">{t('moderation.noDuplicates')}</p>}
           {duplicates.data && duplicates.data.length > 0 && (
             <ul className="mt-2 space-y-1 text-sm">
@@ -195,7 +195,7 @@ function ReviewCard({ item, photos, onDone }: { item: QueueItem; photos: Record<
                 aria-invalid={noteError}
                 aria-describedby={`${id}-note-hint`}
               />
-              <p id={`${id}-note-hint`} className={cn('text-xs', noteError ? 'text-red-800' : 'text-muted-foreground')}>
+              <p id={`${id}-note-hint`} className={cn('text-xs', noteError ? 'text-red-800 dark:text-red-300' : 'text-muted-foreground')}>
                 {noteError ? t('moderation.noteRequired') : t('moderation.noteHint')}
               </p>
             </div>
@@ -389,7 +389,7 @@ export function ModerationPage() {
                       <StatusChip status={f.status} />
                     </div>
                     <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
-                      <span className={cn(days >= OVERDUE_DAYS && 'font-medium text-red-800')}>{t('moderation.openDays', { n: days })}</span>
+                      <span className={cn(days >= OVERDUE_DAYS && 'font-medium text-red-800 dark:text-red-300')}>{t('moderation.openDays', { n: days })}</span>
                       <span>{t('moderation.quietDays', { n: quiet })}</span>
                       <span className="inline-flex items-center gap-1"><ThumbsUp aria-hidden className="size-3.5" />{f.support_count}</span>
                       <span className="inline-flex items-center gap-1"><Megaphone aria-hidden className="size-3.5" />{t('moderation.escalations', { n: f.escalation_count })}</span>

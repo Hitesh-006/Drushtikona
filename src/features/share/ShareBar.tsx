@@ -33,7 +33,7 @@ export function ShareBar({ text, url, card, title, className }: Props) {
     <div className={cn('space-y-2', className)}>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('share.label')}>
         <a
-          className={cn(buttonVariants({ variant: 'default' }), 'bg-[#1f7a4d] hover:bg-[#1a6a43]')}
+          className={cn(buttonVariants({ variant: 'default' }), 'bg-[#1f7a4d] text-white hover:bg-[#1a6a43]')}
           href={whatsappUrl(text)}
           target="_blank"
           rel="noreferrer noopener"

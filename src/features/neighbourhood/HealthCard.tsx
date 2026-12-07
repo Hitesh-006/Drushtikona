@@ -8,9 +8,9 @@ import { cn } from '@/lib/utils'
 import { band } from './api'
 
 const bandStyle = {
-  good: { text: 'text-emerald-800', bar: 'bg-emerald-600', chip: 'bg-emerald-100 text-emerald-900' },
-  fair: { text: 'text-amber-800', bar: 'bg-amber-500', chip: 'bg-amber-100 text-amber-900' },
-  poor: { text: 'text-red-800', bar: 'bg-red-600', chip: 'bg-red-100 text-red-900' },
+  good: { text: 'text-emerald-800 dark:text-emerald-300', bar: 'bg-emerald-600', chip: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200' },
+  fair: { text: 'text-amber-800 dark:text-amber-300', bar: 'bg-amber-500', chip: 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200' },
+  poor: { text: 'text-red-800 dark:text-red-300', bar: 'bg-red-600', chip: 'bg-red-100 dark:bg-red-950 text-red-900 dark:text-red-200' },
 }
 const MIN_PUBLISHED = 5
 
